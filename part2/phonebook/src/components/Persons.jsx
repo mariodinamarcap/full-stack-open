@@ -1,7 +1,13 @@
-const Persons = ({ personsToShow }) => {
+
+const Persons = ({ personsToShow, deletePerson }) => {
   return (
     <>
-      {personsToShow.map(person => <p key={person.name}>{person.name} {person.number}</p>)}
+      {personsToShow.map(person =>
+        <p key={person.name}>
+          {person.name} {person.number}
+          <button onClick={() => deletePerson(person.id)}>delete</button>
+        </p>
+      )}
     </>
   )
 }
