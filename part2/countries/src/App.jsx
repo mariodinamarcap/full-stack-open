@@ -16,7 +16,7 @@ const Country = ({ country }) => {
   )
 }
 
-const Countries = ({ countriesToShow }) => {
+const Countries = ({ countriesToShow, handleShow }) => {
   if (countriesToShow.length > 10) {
     return <p>Too many matches, specify another filter</p>
   }
@@ -27,7 +27,12 @@ const Countries = ({ countriesToShow }) => {
 
   return (
     <div>
-      {countriesToShow.map(country => <p key={country.name.common}>{country.name.common}</p>)}
+      {countriesToShow.map(country =>
+        <p key={country.name.common}>
+          {country.name.common}
+          <button onClick={() => handleShow(country.name.common)}>show</button>
+        </p>
+      )}
     </div>
   )
 }
@@ -50,13 +55,17 @@ const App = () => {
     setSearch(event.target.value)
   }
 
+  const handleShow = (name) => {
+    setSearch(name)
+  }
+
 
   const countriesToShow = countries.filter(country => country.name.common.toLowerCase().includes(search.toLowerCase()))
 
   return (
     <div>
       find countries <input value={search} onChange={handleSearchChange} />
-      <Countries countriesToShow={countriesToShow} />
+      <Countries countriesToShow={countriesToShow} handleShow={handleShow} />
     </div>
   )
 }
