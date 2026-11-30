@@ -13,6 +13,15 @@ app.get('/api/persons', (request, response) => {
     response.json(persons)
 })
 
+app.get('/info', (request, response) => {
+    const ahora = new Date()
+    response.send(`<p>La agenda tiene información de ${persons.length} personas</p><p>${ahora}</p>`)
+})
+
+
+
+
+
 const PORT = 3004
 app.listen(PORT, () => {
     console.log(`Servidor corriendo en ${PORT}`)
