@@ -60,6 +60,6 @@ app.get(`/info`, (request, response) => {
 })
 
 
-const PORT = 3004
+const PORT = process.env.PORT || 3004
 app.listen(PORT, () =>
-    console.log("escuchando en puerto 3004"))
+    console.log(`escuchando en puerto ${PORT}`))
