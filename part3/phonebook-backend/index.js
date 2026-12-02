@@ -47,17 +47,12 @@ app.post('/api/persons', (request, response) => {
     if (!body.name || !body.number) {
         return response.status(400).json({ error: 'name or number missing' })
     }
-    const nombreRepetido = persons.some(p => p.name === body.name)
-    if (nombreRepetido) {
-        return response.status(400).json({ error: 'name must be unique' })
-    }
-    const person = {
-        id: String(Math.floor(Math.random() * 1000000)),
-        name: body.name,
-        number: body.number
-    }
-    persons = persons.concat(person)
-    response.status(201).json(person)
+
+    const person = new Person({ name: body.name, number: body.number })
+
+    person.save().then(personNew => {
+        response.status(201).json(personNew)
+    })
 })
 
 
