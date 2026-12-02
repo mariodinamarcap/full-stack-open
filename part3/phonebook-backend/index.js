@@ -56,6 +56,22 @@ app.post('/api/persons', (request, response) => {
     })
 })
 
+app.put('/api/persons/:id', (request, response, next) => {
+    const id = request.params.id
+    const number = request.body.number
+    Person.findById(id)
+        .then(person => {
+            if (!person) {
+                return response.status(404).end()
+            }
+            person.number = number
+            return person.save().then(updatedPerson => {
+                response.json(updatedPerson)
+            })
+        })
+        .catch(error => next(error))
+})
+
 
 app.get(`/info`, (request, response) => {
     const ahora = new Date()
