@@ -98,3 +98,85 @@ Registro de cómo trabajo con IA en Full Stack Open. Cada sesión se agrega al f
 
 ### Pendiente para la próxima sesión
 - Enviar la parte 1 y empezar la parte 2.
+
+---
+
+## Sesión 4 — 26 al 29 de noviembre de 2026: parte 2 completa (2.1 a 2.19)
+
+### Conceptos que aprendí
+- **`map` y `key`**: `map` convierte una lista en otra lista; cada elemento necesita un `key` único.
+- **`filter`, `find`, `some` y `reduce`**: `filter` da una lista, `find` da un elemento (o `undefined`), `some` da sí o no y `reduce` junta todo en un valor.
+- **Módulos**: `export default` en un archivo e `import` en otro, con la ruta relativa `./`.
+- **Formularios controlados**: `value` + `onChange`, y `event.preventDefault()` en el `onSubmit`.
+- **Props**: lo de la izquierda es la etiqueta, lo de la derecha el valor. El estado vive en `App` y baja por props.
+- **json-server y axios**: un servidor de prueba con `db.json`, y axios para pedirle datos. Las promesas se esperan con `.then`.
+- **`useEffect` con `[]`**: pide los datos una sola vez, al cargar la página.
+- **Métodos REST**: GET para ver, POST para crear, DELETE para borrar y PUT para reemplazar; el id va en la URL.
+- **Módulo de servicios**: la "telefonista" que habla con el servidor y devuelve solo `response.data`.
+- **Copiar un objeto cambiando un campo**: `{ ...persona, number: nuevo }`.
+- **Notificaciones**: un componente que devuelve `null` si no hay mensaje, `setTimeout` para borrarlo y `.catch` para los errores.
+- **API externa**: `Object.values` para recorrer un objeto y renderizado según la cantidad de resultados.
+
+### Decisiones que tomamos y por qué
+- **El estado se queda en `App`**: los componentes solo reciben datos y funciones por props.
+- **2.15**: `find` para la persona repetida, porque necesito el objeto completo para actualizarlo.
+- **2.17**: si el PUT falla, se saca a la persona de la lista, porque ya no existe en el servidor.
+- **Puerto 3002 para json-server**: el 3001 lo ocupa otro proyecto.
+
+### Cómo usé la IA
+- Explicó cada sección con analogías y me hizo preguntas antes de escribir.
+- 2.1 a 2.9: los escribí yo con pistas, y en algunos pasos la IA pegó lo que le mandé.
+- **Escritos por la IA**: el 2.10 completo, partes del 2.11, 2.13, 2.14 y 2.15, el CSS y su import del 2.16, el `.catch` del 2.17, el paso 5 del 2.18 y el 2.19 completo.
+- Repetí 2a y 2b en una carpeta de práctica; 2c y 2d quedaron a medias.
+- No hice el 2.20 (opcional, necesita una clave de API).
+
+### Qué practicar
+- Escribir sin ayuda la cadena servicio → handler en `App` → prop → botón.
+- Terminar la práctica de 2d (el `update`).
+
+---
+
+## Sesión 5 — 29 de noviembre al 1 de diciembre de 2026: parte 3 completa (3.1 a 3.22)
+
+### Conceptos que aprendí
+- **Node y Express**: JavaScript en el servidor. Orden de un backend: traer, crear, datos, rutas y abrir el puerto.
+- **Rutas**: método + dirección + función. `request.params` trae el id de la URL y `request.body` los datos enviados.
+- **`response.json` vs `response.send`**: datos para un programa o texto para una persona. `return` no responde; `response` sí.
+- **Códigos HTTP**: 200, 201 creado, 204 sin contenido, 400 culpa del que pide, 404 no existe, 500 culpa del servidor.
+- **Callback**: una función que se entrega para que otra la ejecute después (`app.listen`, `setTimeout`, `.then`).
+- **Middleware**: funciones en fila antes de las rutas (`express.json`, `morgan`, `cors`). Express las recorre de arriba hacia abajo.
+- **CORS y proxy**: el navegador bloquea otros puertos; `cors` da permiso y el proxy de Vite desvía `/api`.
+- **Desplegar**: Render toma el código de GitHub; el puerto viene de `process.env.PORT`; el frontend se empaca con `npm run build` y se sirve con `express.static('dist')`.
+- **MongoDB y Mongoose**: documentos (fichas) en colecciones (cajones). Esquema = formulario, modelo = archivero. `Person` se guarda en `people`.
+- **`.env` y dotenv**: la clave va en `.env`, que está en `.gitignore`; en Render se pone como variable de entorno.
+- **`process.argv`**: las palabras del comando, contando desde 0.
+- **Promesas**: lo que trae la base solo existe dentro del `.then`, en el parámetro de la flecha.
+- **Middleware de errores**: `.catch(error => next(error))` y una sola oficina al final que mira `error.name` (`CastError`, `ValidationError`).
+- **Ver errores**: `console.log(error.name, error.message)` en un `.catch`; se ve en la terminal del backend o en la consola del navegador.
+- **Validación**: reglas en el esquema (`minLength`, `required`, `validate` con regex). El frontend muestra `error.response.data.error`.
+- **ESLint**: corrector de código; `--fix` arregla el estilo y lo demás (como una variable sin usar) lo decido yo.
+
+### Decisiones que tomamos y por qué
+- **Frontend copiado a `part3/phonebook-frontend`**: para no tocar la parte 2 ya entregada.
+- **Puerto 3004**: el 3001 está ocupado.
+- **`baseUrl` relativa** (`/api/persons`): frontend y backend viven en la misma dirección en internet.
+- **Reglas en el modelo y errores en la oficina**: así una regla nueva solo cambia un archivo.
+- **La contraseña nunca en el código ni en el chat**: solo en `.env`, en el comando o en Render.
+
+### Cómo usé la IA
+- Explicó cada concepto con analogías y me hizo preguntas antes de cada ejercicio; los razonamientos fueron míos.
+- **Escritos por mí** (con correcciones de detalles): 3.1 a 3.6, el 3.7, la conexión de `mongo.js`, la ruta GET con `Person.find` del 3.13, el POST del 3.14, el DELETE del 3.15, las primeras líneas del PUT del 3.17 y el `.catch` del POST del 3.19. Rehice solo el 3.1 y el 3.2 desde un archivo vacío.
+- **Rehechos por mí después de que la IA los escribiera**: la ruta GET `/api/persons/:id` del 3.18, escrita línea por línea en una carpeta de práctica, y la ruta PUT del 3.17, escrita por mí después de ver la solución explicada (la IA corrigió llaves, el `:id` de la dirección y el `return` del 404). También el `errorHandler` del 3.16, que escribí desde cero en la carpeta de práctica a partir de los pasos en español (la IA me señaló que faltaba `.json(...)` para enviar la respuesta). Y el `.catch` del POST en el frontend (3.19): lo escribí en la carpeta de práctica mostrando `error.response.data.error` con un `alert` (la IA me recordó el punto antes de `.catch` y la función flecha).
+- **Configuración**: la de Mongoose (`models/person.js` y las reglas de validación), ESLint, el proxy de Vite, el cambio de `PORT` y las líneas de morgan del 3.8 las tomé de la documentación con ayuda de la IA, y me explicó qué hace cada línea.
+- **Escritos por la IA** (pendientes de rehacer yo): la línea del `response.send` del 3.2, el README, la parte C de `mongo.js` y la corrección de `idEliminado`.
+- La cuenta de Atlas, el usuario, el acceso de red, la variable en Render y los commits los hice yo.
+
+### Qué practicar
+- Escribir una ruta completa con `findById`, `.then`, 404 y `.catch` sin mirar.
+- Usar el resultado del `.then` por su nombre, sin volver a llamar a la base.
+- Escribir el código en el archivo, no en el chat.
+- Antes de cada commit del backend: `npm run lint -- --fix`.
+
+### Pendiente para la próxima sesión
+- Enviar la parte 3 (3.1 a 3.22) con las horas reales.
+- Empezar la parte 4: faltan 11 ejercicios para el mínimo del certificado.
