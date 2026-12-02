@@ -13,27 +13,23 @@ app.use(morgan(':method :url :status :res[content-length] - :response-time ms :b
 app.use(cors())
 app.use(express.static('dist'))
 
-let persons = [
-    { id: "1", name: "Arto Hellas", number: "040-123456" },
-    { id: "2", name: "Ada Lovelace", number: "39-44-5323523" },
-    { id: "3", name: "Dan Abramov", number: "12-43-234345" },
-    { id: "4", name: "Mary Poppendieck", number: "39-23-6423122" }
-]
-
 app.get(`/api/persons`, (request, response) => {
     Person.find({}).then(persons => {
         response.json(persons)
     })
 })
 
-app.get('/api/persons/:id', (request, response) => {
+app.get('/api/persons/:id', (request, response, next) => {
     const id = request.params.id
-    const personaBuscada = persons.find(p => p.id === id)
-    if (personaBuscada) {
-        return response.json(personaBuscada)
-    } else {
-        response.status(404).end()
-    }
+    Person.findById(id)
+        .then(person => {
+            if (person) {
+                response.json(person)
+            } else {
+                response.status(404).end()
+            }
+        })
+        .catch(error => next(error))
 })
 
 app.delete('/api/persons/:id', (request, response, next) => {
@@ -75,7 +71,9 @@ app.put('/api/persons/:id', (request, response, next) => {
 
 app.get(`/info`, (request, response) => {
     const ahora = new Date()
-    response.send(`hay ${persons.length} personas, ${ahora}`)
+    Person.countDocuments({}).then(cantidad => {
+        response.send(`hay ${cantidad} personas, ${ahora}`)
+    })
 })
 
 // oficina de reclamos: va al final, despues de todas las rutas
