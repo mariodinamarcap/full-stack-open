@@ -1,4 +1,4 @@
-const { test } = require('node:test')
+const { test, describe } = require('node:test')
 const assert = require('node:assert')
 const listHelper = require('../utils/list_helper')
 
@@ -7,4 +7,37 @@ test('dummy returns one', () => {
 
     const resultado = listHelper.dummy(blogs)
     assert.strictEqual(resultado, 1)
+})
+
+describe('total likes', () => {
+    test('lista vacia', () => {
+        const blog = []
+        const resultado = listHelper.totalLikes(blog)
+        assert.strictEqual(resultado, 0)
+    })
+    test('prueba likes', () => {
+        const blog = [{
+            title: "aprendiendo test",
+            author: "mario",
+            url: "url",
+            likes: 5
+        }]
+        const resultado = listHelper.totalLikes(blog)
+        assert.strictEqual(resultado, 5)
+    })
+    test('prueba likes suma', () => {
+        const blog = [{
+            title: "aprendiendo test",
+            author: "mario",
+            url: "url",
+            likes: 5
+        }, {
+            title: "aprendiendo de la vida",
+            author: "agustin",
+            url: "url",
+            likes: 3
+        }]
+        const resultado = listHelper.totalLikes(blog)
+        assert.strictEqual(resultado, 8)
+    })
 })
