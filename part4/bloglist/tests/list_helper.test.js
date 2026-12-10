@@ -41,6 +41,7 @@ describe('total likes', () => {
         assert.strictEqual(resultado, 8)
     })
 })
+
 describe('favorite blog', () => {
     test('prueba varios blogs', () => {
         const blog = [{
@@ -65,6 +66,34 @@ describe('favorite blog', () => {
             author: "vanessa",
             url: "url",
             likes: 10
+        })
+    })
+})
+
+describe('most Blogs', () => {
+    test('autor con más blogs', () => {
+        const blog = [{
+            title: "aprendiendo test",
+            author: "mario",
+            url: "url",
+            likes: 5
+        }, {
+            title: "aprendiendo de la vida",
+            author: "agustin",
+            url: "url",
+            likes: 3
+        }, {
+            title: "el gato joseto",
+            author: "mario",
+            url: "url",
+            likes: 10
+        }]
+        const resultado = listHelper.mostBlogs(blog)
+        assert.deepStrictEqual(resultado, {
+
+            author: "mario",
+            blogs: 2
+
         })
     })
 })
