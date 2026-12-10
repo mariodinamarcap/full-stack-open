@@ -27,4 +27,25 @@ const mostBlogs = (blogs) => {
     return { author: ganador, blogs: max }
 }
 
-module.exports = { dummy, totalLikes, favoriteBlog, mostBlogs }
+const mostLikes = (blogs) => {
+    const conteo = {}
+    let ganador = ''
+    let max = 0
+    blogs.forEach(blog => {
+        if (conteo[blog.author] === undefined) {
+
+            conteo[blog.author] = blog.likes
+        } else {
+            conteo[blog.author] = conteo[blog.author] + blog.likes
+        }
+
+        if (conteo[blog.author] > max) {
+            max = conteo[blog.author]
+            ganador = blog.author
+        }
+    })
+
+    return { author: ganador, likes: max }
+}
+
+module.exports = { dummy, totalLikes, favoriteBlog, mostBlogs, mostLikes }

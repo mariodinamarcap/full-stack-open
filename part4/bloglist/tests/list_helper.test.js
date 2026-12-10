@@ -97,3 +97,30 @@ describe('most Blogs', () => {
         })
     })
 })
+
+describe('most Likes', () => {
+    test('autor con más likes', () => {
+        const blog = [{
+            title: "aprendiendo test",
+            author: "mario",
+            url: "url",
+            likes: 5
+        }, {
+            title: "aprendiendo de la vida",
+            author: "agustin",
+            url: "url",
+            likes: 3
+        }, {
+            title: "el gato joseto",
+            author: "mario",
+            url: "url",
+            likes: 10
+        }]
+        const resultado = listHelper.mostLikes(blog)
+        assert.deepStrictEqual(resultado, {
+            author: "mario",
+            likes: 15
+        })
+    })
+})
+
