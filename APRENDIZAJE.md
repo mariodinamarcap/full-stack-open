@@ -180,3 +180,42 @@ Registro de cómo trabajo con IA en Full Stack Open. Cada sesión se agrega al f
 ### Pendiente para la próxima sesión
 - Enviar la parte 3 (3.1 a 3.22) con las horas reales.
 - Empezar la parte 4: faltan 11 ejercicios para el mínimo del certificado.
+
+---
+
+## Sesión 6 — diciembre de 2026 (hasta el 10): parte 4, del 4.1 al 4.7
+
+### Conceptos que aprendí
+- **Módulos**: cada archivo hace una sola cosa. `module.exports = { a, b }` exporta varias cosas; un solo `module.exports` por archivo y al final. Con `"type": "commonjs"` se usa `require`, no `import`/`export default`.
+- **Rutas relativas**: `./` es la misma carpeta y `../` la carpeta de arriba. Las rutas web (`/api/blogs`) no llevan puntos.
+- **Estructura del backend**: `index.js` solo abre el puerto; `app.js` arma la app; `utils/config.js` (variables de entorno), `utils/logger.js` (mensajes), `utils/middleware.js` (404 y errores), `models/` (esquemas) y `controllers/` (rutas).
+- **`express.Router()`**: dentro del router las rutas son `'/'` y `'/:id'`; el prefijo `/api/blogs` se pone en `app.use`.
+- **Tests con `node:test`**: `test` prueba una cosa, `describe` agrupa tests de la misma función. Patrón Arrange / Act / Assert.
+- **`assert.strictEqual` vs `assert.deepStrictEqual`**: el primero compara números y textos ("¿es el mismo?"); el segundo compara objetos campo por campo ("¿tiene el mismo contenido?").
+- **El valor esperado lo calculo yo**, como la pauta de una prueba; si lo calculara la función, el test siempre pasaría.
+- **Leer un test que falla**: `+ actual` es lo que devolvió la función y `- expected` lo que yo esperaba.
+- **`reduce`**: con valor inicial (`0`) para sumar; sin valor inicial parte con el primer elemento (para comparar).
+- **Ternario**: `condición ? siSí : siNo`, un `if/else` en una línea.
+- **Objeto como hoja de conteo**: `conteo[blog.author]` con corchetes cuando la llave cambia; si no existe da `undefined`, y `undefined + 1` da `NaN`.
+- **`let` vs `const`**: `let` cuando el valor se reemplaza (un récord); `const` cuando es siempre la misma cosa, aunque se le escriba adentro.
+
+### Decisiones que tomamos y por qué
+- **Puerto 3004 y base `bloglistApp`** con su propio `.env`, que no se sube a GitHub.
+- **Tests en `tests/list_helper.test.js` y funciones en `utils/list_helper.js`**, separados como pide el curso.
+- **Con el hotspot del celular Atlas no conecta** (`queryTxt ETIMEOUT`, problema de DNS); con Wi-Fi sí.
+
+### Cómo usé la IA
+- Explicó cada concepto con analogías y me hizo preguntas antes de cada ejercicio; los algoritmos los diseñé yo en español (el "más alto del curso" y el "vocal de mesa").
+- **Escritos por mí** (con pistas y correcciones de detalles): `logger.js`, `config.js`, `index.js`, `middleware.js` (404 y `errorHandler`), `models/blog.js`, `controllers/blogs.js`, la mayor parte de `app.js` y el `.rest` del 4.1-4.2; `dummy` (4.3), `totalLikes` y sus 3 tests (4.4), `favoriteBlog` (4.5), el test de `mostBlogs` (4.6, copiando el de `favoriteBlog` y cambiando 3 cosas), `mostLikes` y su test (4.7, copiando `mostBlogs` y cambiando lo necesario).
+- **Rehechos por mí después de que la IA los escribiera**: el cuerpo del test de `dummy` (4.3) y el test de `favoriteBlog` (4.5), que la IA corrigió (cierre que sobraba, la `S` de `deepStrictEqual` y el objeto esperado) y después reescribí yo.
+- **Configuración**: los scripts `start` y `dev` del `package.json` y el bloque de conexión a Mongo de `app.js` (la IA lo mostró primero; lo reescribí corrigiendo 3 errores). La configuración la tomé de la documentación con ayuda de la IA, y me explicó qué hace cada línea.
+- **Escritos por la IA** (pendientes de rehacer yo): la función `mostBlogs` completa (4.6: el conteo con `forEach` y el ganador con `let`). Yo la expliqué línea por línea.
+- Los commits los hice yo.
+
+### Qué practicar
+- Escribir `mostBlogs` sin mirar.
+- Escribir un test desde cero, sin copiar otro.
+- Escribir el código directo en el archivo y guardar antes de pedir revisión.
+
+### Pendiente para la próxima sesión
+- Seguir con el 4.8 (tests de la API con supertest y `async/await`): faltan 4 ejercicios (hasta el 4.11) para el mínimo del certificado.
