@@ -1,0 +1,9 @@
+POST http://localhost:3004/api/blogs
+Content-Type: application/json
+
+{
+    "title": "aprendiendo full stack",
+    "author": "mario",
+    "url": "url",
+    "likes": 7
+}
