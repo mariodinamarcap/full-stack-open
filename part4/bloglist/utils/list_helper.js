@@ -4,4 +4,6 @@ const dummy = (blogs) => {
 
 const totalLikes = (blogs) => blogs.reduce((suma, blog) => suma + blog.likes, 0)
 
-module.exports = { dummy, totalLikes }
+const favoriteBlog = (blogs) => blogs.reduce((favorito, blog) => favorito.likes > blog.likes ? favorito : blog)
+
+module.exports = { dummy, totalLikes, favoriteBlog }
