@@ -219,3 +219,42 @@ Registro de cómo trabajo con IA en Full Stack Open. Cada sesión se agrega al f
 
 ### Pendiente para la próxima sesión
 - Seguir con el 4.8 (tests de la API con supertest y `async/await`): faltan 4 ejercicios (hasta el 4.11) para el mínimo del certificado.
+
+---
+
+## Sesión 7 — 11 al 14 de diciembre de 2026: parte 4, del 4.8 al 4.11
+
+### Conceptos que aprendí
+- **`NODE_ENV`**: dice en qué ambiente corre la app (`development`, `test`, `production`). Se pone en los scripts del `package.json`.
+- **Base de datos de test aparte** (`testbloglistApp`): los tests borran datos, así que nunca se corren contra la base real. `config.js` elige la base con un ternario según `NODE_ENV`. Las variables siempre se leen con `process.env.`.
+- **supertest**: `supertest(app)` prueba la API sin abrir el puerto (por eso `app.js` no hace `listen`). `.get()` / `.post().send(objeto)`, `.expect(200)` / `.expect(201)`, `.expect('Content-Type', /application\/json/)` y `response.body`.
+- **`beforeEach` y `after`**: `beforeEach` deja la base igual antes de cada test (borra y carga `blogsIniciales`); solo hace falta cuando los tests comparten algo externo, como la base. `after` cierra la conexión a Mongo al final.
+- **`async/await`**: `async` es el "cartel" que permite usar `await` adentro; `await` espera y entrega el valor real en vez de la promesa. Reemplaza el `.then`.
+- **Express 5 atrapa los errores de las rutas `async`** y los manda al `errorHandler`, así que ya no hace falta `.catch(error => next(error))`.
+- **Tests independientes**: cada test hace su propia petición. Para comprobar que un test sirve, rompo el código a propósito y lo veo fallar (4.9 con `toJSON`, 4.11 antes del default).
+- **`assert.ok`** para "existe" y **`strictEqual(x, undefined)`** para "no existe".
+- **Guardar la respuesta**: `const response = await api.post(...)`; si no la asigno a una variable, se pierde.
+- **Valor por defecto en Mongoose**: `likes: { type: Number, default: 0 }`. Las `{ }` juntan el tipo y el default; si el cliente manda `likes`, se respeta.
+- **TDD**: primero el test (🔴 falla), después el código (🟢 pasa).
+- **Propiedad**: cada par `clave: valor` de un objeto.
+
+### Decisiones que tomamos y por qué
+- **`TEST_MONGODB_URI` en el `.env`**, apuntando a `testbloglistApp`, para no tocar los datos reales.
+- **`supertest` en `devDependencies`**: solo se usa para probar, no en producción.
+- **Antes de cada ejercicio, primero la materia** y después la práctica.
+- **Escribir el código desde cero**: la IA me da los pasos en español, no esqueletos de código.
+
+### Cómo usé la IA
+- Me pasó la materia de la parte 4b en temas cortos, con analogías y preguntas antes de cada ejercicio.
+- **Escritos por mí** (con pistas y correcciones de detalles): `TEST_MONGODB_URI` y el ternario de `config.js` (la IA me recordó el `process.env.`); `blogsIniciales`, `beforeEach`, `after` y el test del 4.8; el GET con `async/await` (4.8); el test de `id` / `_id` del 4.9 (a partir de un esqueleto que me dio la IA); el test del POST del 4.10, desde cero (la IA arregló la sangría, una letra que sobraba y borró un bloque duplicado que pegué por error); el POST con `async/await` del 4.10 (la IA me dio la versión final con el `})` que faltaba); el test del 4.11 (copié el del 4.10 y lo cambié; la IA me mostró el `const response =`); el `default: 0` del schema (4.11).
+- **Configuración**: los scripts con `NODE_ENV` del `package.json` y los `require` de `tests/blog_api.test.js`. La configuración la tomé de la documentación con ayuda de la IA, y me explicó qué hace cada línea.
+- Los commits del 4.8 al 4.11 los hice yo.
+
+### Qué practicar
+- Escribir un test de supertest sin mirar otro (petición, `expect` y `assert`).
+- Acordarme de guardar la respuesta en una variable (`const response =`).
+- Cerrar bien las funciones: `})` cierra la flecha **y** el paréntesis del `post(` / `test(`.
+- Pegar el código en el archivo y guardar (Cmd + S) antes de pedir revisión.
+
+### Pendiente para la próxima sesión
+- Llegué a los 72 ejercicios (mínimo del certificado). Falta entregar la parte 4 en Full Stack Open, o seguir con el 4.12.
