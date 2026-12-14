@@ -71,6 +71,25 @@ test('se puede crear un blog', async () => {
     assert(titulos.includes(nuevoBlog.title))
 })
 
+test('prueba likes default', async () => {
+    const nuevoBlog = {
+        title: "amar azul",
+        author: "vanessa",
+        url: "url3",
+
+    }
+
+    const response = await api
+        .post('/api/blogs')
+        .send(nuevoBlog)
+        .expect(201)
+        .expect('Content-Type', /application\/json/)
+
+    assert.strictEqual(response.body.likes, 0)
+})
+
+
+
 after(async () => {
     await mongoose.connection.close()
 })
