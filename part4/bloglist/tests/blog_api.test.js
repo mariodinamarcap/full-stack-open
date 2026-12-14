@@ -49,6 +49,28 @@ test('el blog tiene id y no _id', async () => {
     })
 })
 
+test('se puede crear un blog', async () => {
+    const nuevoBlog = {
+        title: "amar azul",
+        author: "vanessa",
+        url: "url3",
+        likes: 100
+    }
+
+    await api
+        .post('/api/blogs')
+        .send(nuevoBlog)
+        .expect(201)
+        .expect('Content-Type', /application\/json/)
+
+    const response = await api.get('/api/blogs')
+
+    assert.strictEqual(response.body.length, blogsIniciales.length + 1)
+
+    const titulos = response.body.map(blog => blog.title)
+    assert(titulos.includes(nuevoBlog.title))
+})
+
 after(async () => {
     await mongoose.connection.close()
 })

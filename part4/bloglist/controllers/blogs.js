@@ -7,13 +7,12 @@ blogsRouter.get('/', async (request, response) => {
 })
 
 
-blogsRouter.post('/', (request, response, next) => {
+blogsRouter.post('/', async (request, response) => {
     const body = request.body
     const blog = new Blog({ title: body.title, author: body.author, url: body.url, likes: body.likes })
 
-    blog.save().then(blogNew => {
-        response.status(201).json(blogNew)
-    }).catch(error => next(error))
+    const blogGuardado = await blog.save()
+    response.status(201).json(blogGuardado)
 })
 
 module.exports = blogsRouter
