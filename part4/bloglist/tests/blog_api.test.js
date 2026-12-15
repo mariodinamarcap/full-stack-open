@@ -71,10 +71,10 @@ test('se puede crear un blog', async () => {
     assert(titulos.includes(nuevoBlog.title))
 })
 
-test('prueba likes default', async () => {
+test('si faltan los likes, se guardan en 0', async () => {
     const nuevoBlog = {
-        title: "amar azul",
-        author: "vanessa",
+        title: "el dia despues de mañana",
+        author: "franco",
         url: "url3",
 
     }
@@ -86,6 +86,42 @@ test('prueba likes default', async () => {
         .expect('Content-Type', /application\/json/)
 
     assert.strictEqual(response.body.likes, 0)
+})
+
+test('si falta el title, responde 400 y no se guarda', async () => {
+    const nuevoBlog = {
+        author: "jessica",
+        url: "url0",
+        likes: 10
+
+    }
+
+    const response = await api
+        .post('/api/blogs')
+        .send(nuevoBlog)
+        .expect(400)
+
+    const peticion = await api.get('/api/blogs')
+
+
+    assert.strictEqual(peticion.body.length, blogsIniciales.length)
+})
+
+test('si falta la url, responde 400 y no se guarda', async () => {
+    const nuevoBlog = {
+        title: "navidad",
+        author: "penelope",
+        likes: 15
+    }
+
+    const response = await api
+        .post('/api/blogs')
+        .send(nuevoBlog)
+        .expect(400)
+
+    const peticion = await api.get('/api/blogs')
+
+    assert.strictEqual(peticion.body.length, blogsIniciales.length)
 })
 
 
