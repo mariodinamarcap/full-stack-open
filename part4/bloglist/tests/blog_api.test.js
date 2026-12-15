@@ -124,6 +124,18 @@ test('si falta la url, responde 400 y no se guarda', async () => {
     assert.strictEqual(peticion.body.length, blogsIniciales.length)
 })
 
+test('si borra un blog, responde 204 sin devolver nada', async () => {
+    const peticion = await api.get("/api/blogs")
+    const blogAEliminar = peticion.body[0]
+
+    await api
+        .delete("/api/blogs/" + blogAEliminar.id)
+        .expect(204)
+
+    const peticionFinal = await api.get("/api/blogs")
+
+    assert.strictEqual(peticionFinal.body.length, blogsIniciales.length - 1)
+})
 
 
 after(async () => {
