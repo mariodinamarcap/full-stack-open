@@ -137,6 +137,21 @@ test('si borra un blog, responde 204 sin devolver nada', async () => {
     assert.strictEqual(peticionFinal.body.length, blogsIniciales.length - 1)
 })
 
+test('si actualiza los likes de un blog, responde 200 con los likes nuevos', async () => {
+    const peticion = await api.get('/api/blogs')
+    const blogAActualizar = peticion.body[0]
+
+    const datosNuevos = { likes: 99 }
+
+    const response = await api
+        .put('/api/blogs/' + blogAActualizar.id)
+        .send(datosNuevos)
+        .expect(200)
+        .expect('Content-Type', /application\/json/)
+
+    assert.strictEqual(response.body.likes, 99)
+})
+
 
 after(async () => {
     await mongoose.connection.close()

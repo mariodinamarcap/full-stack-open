@@ -22,4 +22,12 @@ blogsRouter.delete('/:id', async (request, response) => {
     response.status(204).end()
 })
 
+blogsRouter.put('/:id', async (request, response) => {
+    const id = request.params.id
+    const datosNuevos = { likes: request.body.likes }
+
+    const blogActualizado = await Blog.findByIdAndUpdate(id, datosNuevos, { new: true })
+    response.json(blogActualizado)
+})
+
 module.exports = blogsRouter
