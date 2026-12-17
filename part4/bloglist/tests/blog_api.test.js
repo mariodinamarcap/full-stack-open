@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
+const User = require('../models/user')
 
 const api = supertest(app)
 
@@ -23,12 +24,24 @@ const blogsIniciales = [
     }
 ]
 
+const usersIniciales = [
+    {
+        username: "mariachi",
+        name: "mario",
+        passwordHash: "abc123"
+    }
+]
+
 beforeEach(async () => {
     await Blog.deleteMany({})
     let blogObject = new Blog(blogsIniciales[0])
     await blogObject.save()
     blogObject = new Blog(blogsIniciales[1])
     await blogObject.save()
+
+    await User.deleteMany({})
+    let userObject = new User(usersIniciales[0])
+    await userObject.save()
 })
 
 test('revisar blogs', async () => {
