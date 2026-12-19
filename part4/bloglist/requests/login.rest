@@ -1,0 +1,26 @@
+### login correcto
+POST http://localhost:3004/api/login
+Content-Type: application/json
+
+{
+    "username": "mariachi",
+    "password": "abc123"
+}
+
+### contraseña mala
+POST http://localhost:3004/api/login
+Content-Type: application/json
+
+{
+    "username": "mariachi",
+    "password": "otra"
+}
+
+### usuario que no existe
+POST http://localhost:3004/api/login
+Content-Type: application/json
+
+{
+    "username": "nadie",
+    "password": "abc123"
+}
