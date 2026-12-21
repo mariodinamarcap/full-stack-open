@@ -5,6 +5,7 @@ const supertest = require('supertest')
 const app = require('../app')
 const Blog = require('../models/blog')
 const User = require('../models/user')
+const bcrypt = require('bcrypt')
 
 const api = supertest(app)
 
@@ -24,24 +25,29 @@ const blogsIniciales = [
     }
 ]
 
-const usersIniciales = [
-    {
-        username: "mariachi",
-        name: "mario",
-        passwordHash: "abc123"
-    }
-]
+let token
 
 beforeEach(async () => {
+    // 👤 1. usuario con hash REAL
+    await User.deleteMany({})
+    const passwordHash = await bcrypt.hash('abc123', 10)
+    const user = new User({ username: 'mariachi', name: 'mario', passwordHash })
+    await user.save()
+
+    // 📝 2. blogs iniciales, con ese usuario como dueño
     await Blog.deleteMany({})
     let blogObject = new Blog(blogsIniciales[0])
+    blogObject.user = user._id
     await blogObject.save()
     blogObject = new Blog(blogsIniciales[1])
+    blogObject.user = user._id
     await blogObject.save()
 
-    await User.deleteMany({})
-    let userObject = new User(usersIniciales[0])
-    await userObject.save()
+    // 🔖 3. login para conseguir la pulsera
+    const login = await api
+        .post('/api/login')
+        .send({ username: 'mariachi', password: 'abc123' })
+    token = login.body.token
 })
 
 test('revisar blogs', async () => {
@@ -72,6 +78,7 @@ test('se puede crear un blog', async () => {
 
     await api
         .post('/api/blogs')
+        .set('Authorization', 'Bearer ' + token)
         .send(nuevoBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -94,6 +101,7 @@ test('si faltan los likes, se guardan en 0', async () => {
 
     const response = await api
         .post('/api/blogs')
+        .set('Authorization', 'Bearer ' + token)
         .send(nuevoBlog)
         .expect(201)
         .expect('Content-Type', /application\/json/)
@@ -111,6 +119,7 @@ test('si falta el title, responde 400 y no se guarda', async () => {
 
     const response = await api
         .post('/api/blogs')
+        .set('Authorization', 'Bearer ' + token)
         .send(nuevoBlog)
         .expect(400)
 
@@ -129,8 +138,26 @@ test('si falta la url, responde 400 y no se guarda', async () => {
 
     const response = await api
         .post('/api/blogs')
+        .set('Authorization', 'Bearer ' + token)
         .send(nuevoBlog)
         .expect(400)
+
+    const peticion = await api.get('/api/blogs')
+
+    assert.strictEqual(peticion.body.length, blogsIniciales.length)
+})
+
+test('si no manda token, responde 401 y no se guarda', async () => {
+    const nuevoBlog = {
+        title: "sin pulsera",
+        author: "intruso",
+        url: "url4"
+    }
+
+    await api
+        .post('/api/blogs')
+        .send(nuevoBlog)
+        .expect(401)
 
     const peticion = await api.get('/api/blogs')
 
@@ -143,6 +170,7 @@ test('si borra un blog, responde 204 sin devolver nada', async () => {
 
     await api
         .delete("/api/blogs/" + blogAEliminar.id)
+        .set('Authorization', 'Bearer ' + token)
         .expect(204)
 
     const peticionFinal = await api.get("/api/blogs")
