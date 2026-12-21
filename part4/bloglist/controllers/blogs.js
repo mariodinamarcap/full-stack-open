@@ -1,7 +1,10 @@
-const jwt = require('jsonwebtoken')
+
+//const jwt = require('jsonwebtoken')
 const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
-const User = require('../models/user')
+const middleware = require('../utils/middleware')
+//const User = require('../models/user')
+//💡 jwt y User se van de este archivo: ahora los usa el middleware, no las rutas 📦➡️
 
 blogsRouter.get('/', async (request, response) => {
     const blogs = await Blog
@@ -11,15 +14,10 @@ blogsRouter.get('/', async (request, response) => {
 })
 
 
-blogsRouter.post('/', async (request, response) => {
+blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
     const body = request.body
 
-    const decodedToken = jwt.verify(request.token, process.env.SECRET)
-    if (!decodedToken.id) {
-        return response.status(401).json({ error: 'token invalid' })
-    }
-
-    const user = await User.findById(decodedToken.id)
+    const user = request.user
 
     const blog = new Blog({
         title: body.title,
@@ -37,17 +35,14 @@ blogsRouter.post('/', async (request, response) => {
     response.status(201).json(blogGuardado)
 })
 
-blogsRouter.delete('/:id', async (request, response) => {
+blogsRouter.delete('/:id', middleware.userExtractor, async (request, response) => {
     const id = request.params.id
 
-    const decodedToken = jwt.verify(request.token, process.env.SECRET)
-    if (!decodedToken.id) {
-        return response.status(401).json({ error: 'token invalid' })
-    }
+    const user = request.user
 
     const blog = await Blog.findById(id)
 
-    if (blog.user.toString() !== decodedToken.id) {
+    if (blog.user.toString() !== user._id.toString()) {
         return response.status(401).json({ error: 'solo el creador puede borrar este blog' })
     }
 
