@@ -1,0 +1,231 @@
+# Resumen de Full Stack Open
+
+Lo que aprendí en cada parte del curso, en teoría y en práctica. El detalle de cada sesión (y qué escribí yo y qué la IA) está en `APRENDIZAJE.md`.
+
+## La idea central
+
+**El recorrido de un pedido:** el frontend (React) pide con axios, el backend (Express) valida y le pregunta a la base de datos (MongoDB, con Mongoose), y el backend responde. Todo el curso cuelga de esta idea.
+
+```
+FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
+(lo que se ve)      (las reglas)          (donde se guarda)
+```
+
+---
+
+## Parte 0: cómo funciona la web
+
+### Teoría
+- **HTTP:** el navegador pide (GET, POST) y el servidor responde con un código y datos.
+- **HTML y DOM:** el HTML es el texto de la página; el DOM es el árbol que el navegador arma con él y que JavaScript puede cambiar.
+- **Página tradicional vs SPA:**
+  - En la tradicional, cada formulario recarga la página entera.
+  - En una SPA (Single Page App), JavaScript manda los datos y actualiza la página sin recargar (`preventDefault`).
+- **Diagramas de secuencia:** dibujan quién le pide qué a quién, en orden.
+
+### Práctica
+- 0.4 a 0.6: diagramas de secuencia (Mermaid) de la app de notas: nota nueva tradicional, carga de la SPA y nota nueva en la SPA.
+
+---
+
+## Parte 1: React básico
+
+### Teoría
+- **Componentes:** funciones que devuelven lo que se ve (JSX). Se reutilizan como piezas de Lego.
+- **Props:** los datos que un componente le pasa a otro. El que recibe solo ve lo que le llega por props.
+- **Desestructuración:** `({ good, neutral, bad })` abre la caja al recibirla.
+- **Estado (`useState`):** guarda un dato y le avisa a React que vuelva a dibujar. Con `let` la pantalla no cambia.
+- **Eventos:** `onClick` recibe una función, no el resultado de llamarla.
+- **Estado o variable:** si se puede calcular con otros datos, es una variable, no un estado.
+- **No mutar el estado:** se copia con `...` (objetos y listas) o `concat`.
+- **Renderizado condicional:** un `return` termina la función; con `if` o ternario se elige qué mostrar.
+- **Listas:** `[...votos]` copia, `Math.max(...lista)` da el mayor e `indexOf` da la posición.
+- **Leer la consola:** la primera línea roja casi siempre dice qué está mal.
+
+### Práctica
+- **courseinfo:** componentes y props (cursos con partes y ejercicios).
+- **unicafe:** botones con estado, estadísticas calculadas, componentes `Button` y `StatisticLine` y una tabla.
+- **anecdotes:** anécdota al azar, votos en un arreglo y la más votada.
+
+---
+
+## Parte 2: formularios y comunicación con el servidor
+
+### Teoría
+- **`map` y `key`:** `map` convierte una lista en otra; cada elemento necesita un `key` único.
+- **`filter`, `find`, `some` y `reduce`:**
+
+  | Método | Devuelve |
+  |---|---|
+  | `filter` | Una lista |
+  | `find` | Un elemento (o `undefined`) |
+  | `some` | Sí o no |
+  | `reduce` | Un solo valor |
+
+- **Módulos:** `export default` en un archivo, `import` en otro, con la ruta relativa `./`.
+- **Formularios controlados:** `value` + `onChange`, y `event.preventDefault()` en el `onSubmit`.
+- **El estado vive en `App`** y baja por props, junto con las funciones que lo cambian.
+- **json-server:** un servidor de prueba que usa un archivo `db.json`.
+- **axios y promesas:** axios pide datos al servidor y la respuesta se espera con `.then`.
+- **`useEffect` con `[]`:** pide los datos una sola vez, al cargar la página.
+- **REST:**
+
+  | Método | Para qué |
+  |---|---|
+  | GET | Ver |
+  | POST | Crear |
+  | PUT | Reemplazar |
+  | DELETE | Borrar |
+
+  El id va en la URL.
+- **Servicios (`services/`):** el "mensajero" que habla con el servidor y devuelve solo `response.data`.
+- **Copiar un objeto cambiando un campo:** `{ ...persona, number: nuevo }`.
+- **Notificaciones:** un componente que devuelve `null` si no hay mensaje, `setTimeout` para borrarlo y `.catch` para los errores.
+- **API externa:** `Object.values` para recorrer un objeto, y mostrar distinto según cuántos resultados hay.
+
+### Práctica
+- **courseinfo:** varios cursos con `map` y un total con `reduce`.
+- **phonebook:** agregar, filtrar, guardar en json-server, borrar, actualizar el número y mostrar mensajes de éxito y error.
+- **countries:** buscador de países con una API externa.
+
+---
+
+## Parte 3: el backend con Node y Express
+
+### Teoría
+- **Node:** JavaScript fuera del navegador (por eso no existe `document`).
+- **Express:** un servidor que escucha en un puerto. El orden es traer, crear la app, rutas y abrir el puerto.
+- **Rutas:** método + dirección + función.
+  - `request.params`: el id de la URL.
+  - `request.body`: los datos enviados.
+- **`response.json` vs `response.send`:** datos para un programa o texto para una persona.
+- **Códigos HTTP:**
+
+  | Código | Significa |
+  |---|---|
+  | 200 | OK |
+  | 201 | Creado |
+  | 204 | Sin contenido |
+  | 400 | Culpa del que pide |
+  | 404 | No existe |
+  | 500 | Culpa del servidor |
+
+- **Callback:** una función que se entrega para que otra la ejecute después (`app.listen`, `setTimeout`, `.then`).
+- **Middleware:** funciones en fila antes de las rutas (`express.json`, `morgan`, `cors`). Responden o llaman a `next()`.
+- **CORS y proxy:** el navegador bloquea otros puertos; `cors` da permiso y el proxy de Vite desvía `/api` al backend.
+- **Desplegar en Render:** el puerto viene de `process.env.PORT`; el frontend se empaca con `npm run build` y se sirve con `express.static('dist')`.
+- **MongoDB y Mongoose:**
+  - Documentos (fichas) dentro de colecciones (cajones).
+  - Esquema = formulario; modelo = archivero.
+- **`.env` y dotenv:** la clave de la base va en `.env`, que está en `.gitignore`. Nunca en el código ni en el chat.
+- **Middleware de errores:** una sola "oficina" al final que mira `error.name` (`CastError`, `ValidationError`).
+- **Validación en el esquema:** `required`, `minLength` y `validate` con regex. El frontend muestra `error.response.data.error`.
+- **ESLint:** corrector de código; `--fix` arregla el estilo.
+
+### Práctica
+- **phonebook-backend:**
+  - API REST completa (GET, POST, DELETE, PUT) con Express.
+  - Guardada en MongoDB Atlas, con validaciones y manejo de errores.
+  - Desplegada en Render, sirviendo el frontend.
+- **phonebook-frontend:** el frontend de la parte 2 conectado al backend real.
+
+---
+
+## Parte 4: probar el backend, usuarios y tokens
+
+### Teoría
+- **Estructura del backend:** cada archivo hace una sola cosa.
+  - `index.js` abre el puerto; `app.js` arma la app.
+  - `utils/` (config, logger, middleware), `models/` (esquemas) y `controllers/` (rutas).
+- **`express.Router()`:** las rutas del router son `'/'` y `'/:id'`; el prefijo va en `app.use`.
+- **Tests con `node:test`:**
+  - `test` y `describe`, siguiendo Arrange / Act / Assert.
+  - `strictEqual` compara valores; `deepStrictEqual` compara objetos.
+  - El valor esperado lo calculo yo, nunca la función.
+  - Para saber si un test sirve, rompo el código a propósito y lo veo fallar.
+  - En un test de "falla X", solo debe fallar X.
+- **`NODE_ENV` y base de test aparte:** los tests borran datos, así que nunca van contra la base real.
+- **supertest:** prueba la API sin abrir el puerto.
+  - `.get()` / `.post().send()`, `.set()` para headers y `.expect(código)`.
+- **`beforeEach` y `after`:** dejan la base igual antes de cada test y cierran la conexión al final.
+- **`--test-concurrency=1`:** corre los archivos de test uno por uno, para que no se pisen en la misma base.
+- **`async/await`:** reemplaza el `.then`. Express 5 atrapa los errores de las rutas `async` solo.
+- **`findByIdAndDelete` y `findByIdAndUpdate`** (con `{ new: true }` para recibir la versión nueva).
+- **Usuarios y contraseñas:**
+  - `bcrypt.hash` guarda un hash, no la contraseña.
+  - El hash es de un solo sentido, como el jugo de una fruta.
+  - `bcrypt.compare` revisa la contraseña en el login.
+- **Validar antes del hash:** el largo de la contraseña se revisa en el controlador, porque el esquema solo ve el hash.
+- **`unique` y E11000:** un username repetido lo detecta MongoDB, y el errorHandler responde 400.
+- **Relaciones:** `ref: 'User'` y `ref: 'Blog'`, e ids guardados en los dos lados.
+- **`populate`:** cambia los ids por los datos reales; el `1` dice qué campos traer.
+- **`_id` vs `id`:** dentro del servidor es `_id`; el `toJSON` crea `id` solo para la respuesta.
+- **Autenticación con token (JWT):**
+  - El login entrega una "pulsera" firmada (`jwt.sign` con el `SECRET` del `.env`).
+  - Cada pedido la muestra en `Authorization: Bearer <token>`.
+  - El servidor la revisa con `jwt.verify`.
+- **Autenticación vs autorización:** "¿quién eres?" vs "¿puedes hacer esto?". Por ejemplo, solo el dueño borra su blog.
+- **401:** no sé quién eres. El login responde el mismo mensaje si falla el usuario o la contraseña, para no dar pistas.
+- **Middlewares propios:**
+  - `tokenExtractor` saca el token y lo deja en `request.token`.
+  - `userExtractor` revisa el token, busca al usuario y lo deja en `request.user`. Se pone solo en las rutas que lo necesitan.
+- **No repetirse (DRY):** el código que se repite se mueve a una función o middleware, igual que un componente en React.
+
+### Práctica
+- **bloglist (backend):**
+  - API de blogs con CRUD completo.
+  - Funciones de ayuda con tests (`totalLikes`, `favoriteBlog`, `mostBlogs`, `mostLikes`).
+  - Tests de la API con supertest.
+  - Usuarios con contraseña encriptada y validaciones.
+  - Blogs conectados a su usuario (`populate`).
+  - Login con JWT; crear y borrar blogs solo con token, y borrar solo el dueño.
+  - Tests que mandan el token.
+
+---
+
+## Parte 5: el frontend de la app de blogs (en curso)
+
+### Teoría
+- **Frontend y backend son 2 programas** que corren al mismo tiempo, en 2 terminales:
+  - el comedor: React, puerto 5173;
+  - la cocina: Express, puerto 3004.
+- **Proxy de Vite:** todo lo que empieza con `/api` se reenvía al backend.
+- **axios habla con el backend; Mongoose habla con la base.** El frontend nunca toca la base directo (por seguridad).
+- **Formulario de login:** 3 estados (`username`, `password`, `user`) y `handleLogin` con `preventDefault` + `await`.
+- **Elegir pantalla con el estado:** `user === null ? formulario : blogs`. Al cambiar el estado, React redibuja solo.
+- **`<input>` y `<button type="submit">`:** el navegador dibuja los campos; el botón envía el formulario.
+- **Lo que va dentro de un `map` se repite** una vez por cada elemento.
+- **`localStorage`:** el "casillero" del navegador, que sobrevive a las recargas.
+  - `setItem` guarda, `getItem` lee y `removeItem` borra.
+  - Solo guarda texto: `JSON.stringify` para guardar y `JSON.parse` para leer.
+- **Logout:** hay que vaciar el casillero **y** el estado.
+- **`onClick={funcion}`**: se pasa la función, no se ejecuta. Con `funcion()` se ejecutaría al dibujar.
+- **El mensajero con pulsera:** `let token`, `setToken` y `create` con `config = { headers: { Authorization: token } }`.
+- **`setToken` va en 2 lugares:** en el login y en el `useEffect` del casillero, porque al recargar se vacía.
+- **`concat`** agrega el blog nuevo a la lista sin recargar.
+- **Método para escribir una función:** ¿cuál es su trabajo? ¿qué recibe? ¿qué devuelve? Después busco un patrón parecido que ya conozco.
+
+### Práctica
+- **bloglist-frontend:**
+  - 5.1: login.
+  - 5.2: recordar el login y logout.
+  - 5.3: crear blogs con el token.
+
+---
+
+## Herramientas que uso en todo el curso
+
+- **Git:** `git add` archivo por archivo (nunca `git add .`), `commit`, `push`. El `.env` nunca se sube.
+- **Terminal:** `cd`, `cd ..`, `pwd` y `Ctrl + C` para apagar un servidor.
+- **npm:** `npm install`, `npm run dev`, `npm test` y `npm test -- archivo`.
+- **REST Client (`.rest`):** probar la API a mano.
+- **Consola del navegador** y pestaña Network: ver errores y pedidos.
+
+## Lo que me tiene que quedar sí o sí
+
+1. El recorrido de un pedido: frontend → backend → base → backend → frontend.
+2. El estado manda: cambio el estado y React redibuja.
+3. Los códigos 200, 201, 204, 400, 401, 404 y 500.
+4. Las contraseñas se guardan como hash, y el token viaja en `Authorization: Bearer`.
+5. Los secretos van en `.env`, nunca en el código, en GitHub ni en el chat.
+6. Un test sirve si lo veo fallar cuando rompo el código.
