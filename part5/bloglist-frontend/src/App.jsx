@@ -1,8 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Notificacion from './components/Notification'
+import Desplegable from './components/Desplegable'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -13,6 +14,9 @@ const App = () => {
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
   const [notificacion, setNotificacion] = useState(null)
+
+
+  const desplegableRef = useRef()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -55,6 +59,8 @@ const App = () => {
       author: author,
       url: url
     }
+    desplegableRef.current.abrirOCerrar()
+
     const blogCreado = await blogService.create(nuevoBlog)
     setBlogs(blogs.concat(blogCreado))
     setNotificacion({ message: `a new blog ${blogCreado.title} by ${blogCreado.author} added`, type: 'success' })
@@ -94,35 +100,36 @@ const App = () => {
           <h2>blogs</h2>
           <p>{user.name} logged in</p>
           <button onClick={() => handleLogout()}>logout</button>
-
-          <h2>create new</h2>
-          <form onSubmit={addBlog}>
-            <div>
-              title:
-              <input
-                type="text"
-                value={title}
-                onChange={(event) => setTitle(event.target.value)}
-              />
-            </div>
-            <div>
-              author:
-              <input
-                type="text"
-                value={author}
-                onChange={(event) => setAuthor(event.target.value)}
-              />
-            </div>
-            <div>
-              url:
-              <input
-                type="text"
-                value={url}
-                onChange={(event) => setUrl(event.target.value)}
-              />
-            </div>
-            <button type="submit">create</button>
-          </form>
+          <Desplegable textoBoton="crea tu blog" ref={desplegableRef}>
+            <h2>create new</h2>
+            <form onSubmit={addBlog}>
+              <div>
+                title:
+                <input
+                  type="text"
+                  value={title}
+                  onChange={(event) => setTitle(event.target.value)}
+                />
+              </div>
+              <div>
+                author:
+                <input
+                  type="text"
+                  value={author}
+                  onChange={(event) => setAuthor(event.target.value)}
+                />
+              </div>
+              <div>
+                url:
+                <input
+                  type="text"
+                  value={url}
+                  onChange={(event) => setUrl(event.target.value)}
+                />
+              </div>
+              <button type="submit">create</button>
+            </form>
+          </Desplegable>
 
           {blogs.map(blog =>
             <Blog key={blog.id} blog={blog} />
