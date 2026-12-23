@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
 import blogService from './services/blogs'
 import loginService from './services/login'
+import Notificacion from './components/Notification'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -11,6 +12,7 @@ const App = () => {
   const [title, setTitle] = useState('')
   const [author, setAuthor] = useState('')
   const [url, setUrl] = useState('')
+  const [notificacion, setNotificacion] = useState(null)
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -28,12 +30,17 @@ const App = () => {
   }, [])
   const handleLogin = async (event) => {
     event.preventDefault()
-    const user = await loginService.login({ username, password })
-    window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
-    blogService.setToken(user.token)
-    setUser(user)
-    setUsername('')
-    setPassword('')
+    try {
+      const user = await loginService.login({ username, password })
+      window.localStorage.setItem('loggedBlogappUser', JSON.stringify(user))
+      blogService.setToken(user.token)
+      setUser(user)
+      setUsername('')
+      setPassword('')
+    } catch (error) {
+      setNotificacion({ message: 'error usuario o contraseña invalido', type: 'error' })
+      setTimeout(() => { setNotificacion(null) }, 5000)
+    }
   }
 
   const handleLogout = () => {
@@ -50,6 +57,8 @@ const App = () => {
     }
     const blogCreado = await blogService.create(nuevoBlog)
     setBlogs(blogs.concat(blogCreado))
+    setNotificacion({ message: `a new blog ${blogCreado.title} by ${blogCreado.author} added`, type: 'success' })
+    setTimeout(() => { setNotificacion(null) }, 5000)
     setTitle('')
     setAuthor('')
     setUrl('')
@@ -57,6 +66,7 @@ const App = () => {
 
   return (
     <div>
+      <Notificacion notificacion={notificacion} />
       {user === null
         ? <div>
           <h2>Log in to application</h2>
@@ -121,6 +131,7 @@ const App = () => {
       }
     </div>
   )
+
 }
 
 export default App
