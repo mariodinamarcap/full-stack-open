@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useState } from 'react'
 
 const Blog = ({ blog, darLike, borrarBlog, usuario }) => {
   const [visible, setVisible] = useState(false)
@@ -26,4 +26,4 @@ const Blog = ({ blog, darLike, borrarBlog, usuario }) => {
   )
 }
 
-export default Blog                                                
+export default Blog

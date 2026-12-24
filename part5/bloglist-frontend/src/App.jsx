@@ -8,8 +8,8 @@ import BlogForm from './components/BlogForm'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState("")
-  const [password, setPassword] = useState("")
+  const [username, setUsername] = useState('')
+  const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
   const [notificacion, setNotificacion] = useState(null)
 
@@ -39,7 +39,7 @@ const App = () => {
       setUser(user)
       setUsername('')
       setPassword('')
-    } catch (error) {
+    } catch {
       setNotificacion({ message: 'error usuario o contraseña invalido', type: 'error' })
       setTimeout(() => { setNotificacion(null) }, 5000)
     }
