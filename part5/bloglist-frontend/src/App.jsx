@@ -58,6 +58,12 @@ const App = () => {
     setTimeout(() => { setNotificacion(null) }, 5000)
   }
 
+  const darLike = async (blog) => {
+    const copia = { ...blog, likes: blog.likes + 1 }
+    const blogActualizado = await blogService.update(blog.id, copia)
+    setBlogs(blogs.map(b => b.id === blog.id ? blogActualizado : b))
+  }
+
   return (
     <div>
       <Notificacion notificacion={notificacion} />
@@ -93,7 +99,7 @@ const App = () => {
           </Desplegable>
 
           {blogs.map(blog =>
-            <Blog key={blog.id} blog={blog} />
+            <Blog key={blog.id} blog={blog} darLike={darLike} />
           )}
         </div>
       }

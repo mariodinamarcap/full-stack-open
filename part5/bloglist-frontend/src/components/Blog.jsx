@@ -1,6 +1,6 @@
 import { useState } from "react"
 
-const Blog = ({ blog }) => {
+const Blog = ({ blog, darLike }) => {
   const [visible, setVisible] = useState(false)
 
   return (
@@ -14,7 +14,7 @@ const Blog = ({ blog }) => {
         <div>
           <div>{blog.url}</div>
           <div>
-            likes {blog.likes} <button>like</button>
+            likes {blog.likes} <button onClick={() => darLike(blog)}>like</button>
           </div>
           <div>{blog.user?.name}</div>
         </div>
