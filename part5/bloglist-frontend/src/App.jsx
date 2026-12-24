@@ -64,6 +64,13 @@ const App = () => {
     setBlogs(blogs.map(b => b.id === blog.id ? blogActualizado : b))
   }
 
+  const borrarBlog = async (blog) => {
+    if (window.confirm(`eliminar blog ${blog.title} by ${blog.author}?`)) {
+      await blogService.remove(blog.id)
+      setBlogs(blogs.filter(b => b.id !== blog.id))
+    }
+  }
+
   return (
     <div>
       <Notificacion notificacion={notificacion} />
@@ -100,7 +107,7 @@ const App = () => {
           {[...blogs]
             .sort((a, b) => b.likes - a.likes)
             .map(blog =>
-              <Blog key={blog.id} blog={blog} darLike={darLike} />
+              <Blog key={blog.id} blog={blog} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
             )}
         </div>
       }
