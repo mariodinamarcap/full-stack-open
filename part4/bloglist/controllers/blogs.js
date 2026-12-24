@@ -54,7 +54,9 @@ blogsRouter.put('/:id', async (request, response) => {
     const id = request.params.id
     const datosNuevos = { likes: request.body.likes }
 
-    const blogActualizado = await Blog.findByIdAndUpdate(id, datosNuevos, { new: true })
+    const blogActualizado = await Blog
+        .findByIdAndUpdate(id, datosNuevos, { new: true })
+        .populate('user', { username: 1, name: 1 })
     response.json(blogActualizado)
 })
 
