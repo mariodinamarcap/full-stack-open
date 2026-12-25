@@ -1,0 +1,25 @@
+import { render, screen } from '@testing-library/react'
+import Blog from './Blog'
+
+test('muestra titulo y autor, pero no url ni likes', () => {
+  const blog = {
+    title: 'hoy es navidad',
+    author: 'Mario',
+    url: 'url10',
+    likes: 5,
+  }
+
+  render(<Blog blog={blog} usuario={{ username: 'mariachi' }} />)
+
+  const titulo = screen.getByText('hoy es navidad', { exact: false })
+  expect(titulo).toBeInTheDocument()
+
+  const autor = screen.getByText('Mario', { exact: false })
+  expect(autor).toBeInTheDocument()
+
+  const url = screen.queryByText('url10', { exact: false })
+  expect(url).toBeNull()
+
+  const likes = screen.queryByText('likes', { exact: false })
+  expect(likes).toBeNull()
+})
