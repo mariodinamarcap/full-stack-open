@@ -185,7 +185,7 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 
 ## Parte 5: el frontend de la app de blogs (en curso)
 
-### Teoría
+### Teoría: 5a, login en el frontend
 - **Frontend y backend son 2 programas** que corren al mismo tiempo, en 2 terminales:
   - el comedor: React, puerto 5173;
   - la cocina: Express, puerto 3004.
@@ -204,12 +204,79 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 - **`setToken` va en 2 lugares:** en el login y en el `useEffect` del casillero, porque al recargar se vacía.
 - **`concat`** agrega el blog nuevo a la lista sin recargar.
 - **Método para escribir una función:** ¿cuál es su trabajo? ¿qué recibe? ¿qué devuelve? Después busco un patrón parecido que ya conozco.
+- **`try/catch`:** la "red del trapecista". Intenta algo y, si falla (por ejemplo, un login con clave mala), lo atrapa para avisar. `catch { }` sin `(error)` cuando no necesito mirar el error.
+- **Notificaciones:** 3 piezas.
+  - Un **estado** que guarda `{ message, type }` o `null`.
+  - Un **componente** que dibuja el mensaje, o nada si es `null`.
+  - **`setTimeout`**, que lo borra a los 5 segundos.
+- **`message` y `type` son nombres inventados:** `App` los escribe y el componente los lee, así que tienen que llamarse igual en los dos lados.
+- **`const algo = await xxxService.yyy()`** guarda lo que respondió el backend. Para saber qué trae, miro el `response.json(...)` de esa ruta.
+- **CSS:** el punto (`.error`) significa "clase"; `padding` es el espacio de adentro y `margin` el de afuera. El `type` tiene que llamarse igual que la clase.
+
+### Teoría: 5b, componentes, refs, likes y borrar
+- **Las 6 preguntas para crear un componente:** ¿cómo se llama? ¿qué recibe? ¿qué recuerda (estado)? ¿qué se ve siempre? ¿qué se ve solo a veces? ¿quién lo usa?
+- **`props.children`:** lo que va **entre** `<Componente>` y `</Componente>`. La caja no sabe qué regalo lleva: se lo pongo al usarla.
+- **Props con nombre:** el nombre y el valor los invento al usar el componente (`textoBoton="..."`), y el componente los lee con el mismo nombre.
+- **`style={{ display: 'none' }}`** esconde algo. Con dos ternarios opuestos, cuando uno se ve el otro se esconde.
+- **`setAbierto(!abierto)`** da vuelta el interruptor; `!` significa "lo contrario".
+- **Refs, el control remoto:** para que `App` apriete una función de un componente desde afuera.
+  - `useRef()` crea el control, y `ref={...}` se lo entrega al componente.
+  - `useImperativeHandle(props.ref, () => ({ funcion }))` conecta la función al control.
+  - `miRef.current.funcion()` la aprieta.
+- **El estado vive donde se usa:** el formulario guarda sus propios campos (el mesero) y le avisa a `App` con una función por props (la campanita).
+- **Llaves o no llaves:** un componente recibe una **caja** de props, así que va con llaves: `({ blog })`. Una función normal recibe el dato directo: `(blog)`.
+- **Cada componente tiene su propio estado:** como las habitaciones de un hotel, cada una con su luz.
+- **`&&`** muestra algo **solo si** se cumple una condición. **`?.`** evita que la app se caiga si un dato no existe.
+- **PUT** actualiza algo que ya existe. `{ ...blog, likes: blog.likes + 1 }` copia y cambia un campo.
+- **`map` cambia** un elemento de la lista; **`filter` saca** uno.
+- **Modo detective:** sigo el dato para ver qué trae en cada momento. Si un dato llega mal, lo arreglo en **quien lo manda** (el backend), no en quien lo recibe.
+- **`sort((a, b) => b.likes - a.likes)`** ordena de mayor a menor, y `[...blogs]` hace una copia para no mutar el estado.
+- **`window.confirm`** pregunta sí o no y devuelve `true` o `false`.
+- **Lo que viene de React** (`use...`, `children`, `.current`) tiene nombre fijo; lo que invento yo puede ir en español.
+- **ESLint**, el corrector de código:
+  - `npm run lint` revisa, y `npm run lint -- --fix` arregla solo lo de estilo.
+  - Lo que no arregla solo (una variable sin usar), lo decido yo.
+  - Después de pegar código, corro el `--fix`.
+
+### Teoría: 5c, tests de componentes React
+- **¿Por qué tests separados?** El backend y el frontend se rompen cada uno por su lado; probarlos aparte dice al tiro dónde está el error.
+- **Un ensayo de teatro:**
+  - **Vitest** es el árbitro (corre los tests).
+  - **jsdom** es el escenario (un navegador de mentira).
+  - **Testing Library** son los ojos (dibuja y busca).
+  - **user-event** son las manos (clic y escribir).
+- **Los 3 pasos de siempre:** preparar (`render`), actuar (clic o escribir) y comprobar (`expect`).
+- **Buscar en la pantalla:**
+
+  | Si algo… | Uso | Y compruebo con |
+  |---|---|---|
+  | **tiene que estar** | `getByText` (si no lo encuentra, falla) | `toBeInTheDocument()` |
+  | **no tiene que estar** | `queryByText` (si no lo encuentra, da `null`) | `toBeNull()` |
+
+- **`{ exact: false }`:** basta con que el texto esté **adentro**.
+- **En el test no hay `App`:** le paso al componente **todas** las props que usa, aunque sean de mentira (como la utilería del teatro).
+- **Hacer clic:** `const user = userEvent.setup()` y `await user.click(boton)`. El test es `async`.
+- **Escribir:** `await user.type(campo, 'texto')`. `getAllByRole('textbox')` da la lista de campos, y elijo uno con su posición (`campos[0]`).
+- **La función espía:** `vi.fn()` no hace nada, pero anota cada llamada.
+  - `espia.mock.calls` es su libreta; `toHaveLength(2)` cuenta las llamadas.
+  - `espia.mock.calls[0][0]` es el primer dato de la primera llamada.
 
 ### Práctica
 - **bloglist-frontend:**
   - 5.1: login.
   - 5.2: recordar el login y logout.
   - 5.3: crear blogs con el token.
+  - 5.4: mensajes de éxito y error.
+  - 5.5: el formulario de crear blog se abre y se cierra (`Desplegable`).
+  - 5.6: el formulario en su propio componente (`BlogForm`).
+  - 5.7: ver y ocultar los detalles de cada blog.
+  - 5.8: botón like.
+  - 5.9: arreglar el nombre que desaparecía después de un like (populate en el PUT del backend).
+  - 5.10: ordenar los blogs por likes.
+  - 5.11: borrar blogs, solo el dueño.
+  - 5.12: ESLint en el frontend.
+  - 5.13 a 5.15: tests de `Blog` (qué se ve, al apretar view y el like con un espía).
+  - 5.16: test de `BlogForm` (escribir en los campos y revisar los datos).
 
 ---
 
@@ -217,7 +284,7 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 
 - **Git:** `git add` archivo por archivo (nunca `git add .`), `commit`, `push`. El `.env` nunca se sube.
 - **Terminal:** `cd`, `cd ..`, `pwd` y `Ctrl + C` para apagar un servidor.
-- **npm:** `npm install`, `npm run dev`, `npm test` y `npm test -- archivo`.
+- **npm:** `npm install`, `npm run dev`, `npm test`, `npm test -- archivo` y `npm run lint -- --fix`. Cada comando se corre en la carpeta del proyecto que tiene su `package.json`.
 - **REST Client (`.rest`):** probar la API a mano.
 - **Consola del navegador** y pestaña Network: ver errores y pedidos.
 
@@ -229,3 +296,4 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 4. Las contraseñas se guardan como hash, y el token viaja en `Authorization: Bearer`.
 5. Los secretos van en `.env`, nunca en el código, en GitHub ni en el chat.
 6. Un test sirve si lo veo fallar cuando rompo el código.
+7. Antes de escribir código, escribo los pasos en español y después traduzco cada pedazo.
