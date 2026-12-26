@@ -45,3 +45,25 @@ test('muestra url y likes al apretar view', async () => {
   const likes = screen.getByText('likes 5', { exact: false })
   expect(likes).toBeInTheDocument()
 })
+
+test('si aprieta like 2 veces, darLike se llama 2 veces', async () => {
+  const blog = {
+    title: 'hoy es navidad',
+    author: 'Mario',
+    url: 'url10',
+    likes: 5,
+  }
+
+  const espia = vi.fn()
+  render(<Blog blog={blog} usuario={{ username: 'mariachi' }} darLike={espia} />)
+
+  const user = userEvent.setup()
+  const botonView = screen.getByText('view')
+  await user.click(botonView)
+
+  const botonLike = screen.getByText('like')
+  await user.click(botonLike)
+  await user.click(botonLike)
+
+  expect(espia.mock.calls).toHaveLength(2)
+})
