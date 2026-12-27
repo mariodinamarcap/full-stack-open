@@ -52,6 +52,25 @@ describe('Blog app', () => {
             await page.getByRole("button", { name: "create" }).click()
             await expect(page.getByText('titulo author')).toBeVisible()
         })
+
+        describe('and a blog exists', () => {
+            beforeEach(async ({ page }) => {
+                await page.getByRole('button', { name: 'crea tu blog' }).click()
+                await page.getByLabel('title').fill('blog para likear')
+                await page.getByLabel('author').fill('mario')
+                await page.getByLabel('url').fill('url')
+                await page.getByRole('button', { name: 'create' }).click()
+                await page.getByText('blog para likear mario').waitFor()
+            })
+
+            test('a blog can be liked', async ({ page }) => {
+                await page.getByRole('button', { name: 'view' }).click()
+                await expect(page.getByText('likes 0')).toBeVisible()
+
+                await page.getByRole('button', { name: 'like' }).click()
+                await expect(page.getByText('likes 1')).toBeVisible()
+            })
+        })
     })
 
 
