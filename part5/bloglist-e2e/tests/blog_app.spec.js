@@ -36,5 +36,24 @@ describe('Blog app', () => {
         })
     })
 
+    describe('When logged in', () => {
+        beforeEach(async ({ page }) => {
+            await page.getByLabel("username").fill("mariachi")
+            await page.getByLabel("password").fill("abc123")
+            await page.getByRole("button", { name: "login" }).click()
+        })
+
+
+        test('a new blog can be created', async ({ page }) => {
+            await page.getByRole("button", { name: "crea tu blog" }).click()
+            await page.getByLabel("title").fill("titulo")
+            await page.getByLabel("author").fill("author")
+            await page.getByLabel("url").fill("url")
+            await page.getByRole("button", { name: "create" }).click()
+            await expect(page.getByText('titulo author')).toBeVisible()
+        })
+    })
+
+
 })
 
