@@ -96,6 +96,33 @@ describe('Blog app', () => {
                 await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
             })
         })
+
+        test('blogs are ordered by likes', async ({ page, request }) => {
+            const respuesta = await request.post('http://localhost:3004/api/login', {
+                data: { username: 'mariachi', password: 'abc123' }
+            })
+            const { token } = await respuesta.json()
+
+            await request.post('http://localhost:3004/api/blogs', {
+                data: { title: 'blog 5', author: 'mario0', url: 'url30', likes: 20 },
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            await request.post('http://localhost:3004/api/blogs', {
+                data: { title: 'blog 6', author: 'mario1', url: 'url20', likes: 105 },
+                headers: { Authorization: `Bearer ${token}` }
+            })
+            await request.post('http://localhost:3004/api/blogs', {
+                data: { title: 'blog 7', author: 'mario2', url: 'url10', likes: 55 },
+                headers: { Authorization: `Bearer ${token}` }
+            })
+
+            await page.reload()
+
+            const blogs = page.locator('.blog')
+            await expect(blogs.nth(0)).toContainText('blog 6')
+            await expect(blogs.nth(1)).toContainText('blog 7')
+            await expect(blogs.nth(2)).toContainText('blog 5')
+        })
     })
 
 

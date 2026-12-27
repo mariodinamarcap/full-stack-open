@@ -4,7 +4,7 @@ const Blog = ({ blog, darLike, borrarBlog, usuario }) => {
   const [visible, setVisible] = useState(false)
 
   return (
-    <div>
+    <div className="blog">
       {blog.title} {blog.author}
       <button onClick={() => setVisible(!visible)}>
         {visible ? 'hide' : 'view'}
