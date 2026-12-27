@@ -32,7 +32,8 @@ blogsRouter.post('/', middleware.userExtractor, async (request, response) => {
     user.blogs = user.blogs.concat(blogGuardado._id)
     await user.save()
 
-    response.status(201).json(blogGuardado)
+    const blogConUsuario = await blogGuardado.populate('user', { username: 1, name: 1 })
+    response.status(201).json(blogConUsuario)
 })
 
 blogsRouter.delete('/:id', middleware.userExtractor, async (request, response) => {

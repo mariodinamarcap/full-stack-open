@@ -70,6 +70,15 @@ describe('Blog app', () => {
                 await page.getByRole('button', { name: 'like' }).click()
                 await expect(page.getByText('likes 1')).toBeVisible()
             })
+
+            test('the creator can delete the blog', async ({ page }) => {
+                page.on('dialog', dialog => dialog.accept())
+
+                await page.getByRole('button', { name: 'view' }).click()
+                await page.getByRole('button', { name: 'remove' }).click()
+
+                await expect(page.getByText('blog para likear mario')).not.toBeVisible()
+            })
         })
     })
 
