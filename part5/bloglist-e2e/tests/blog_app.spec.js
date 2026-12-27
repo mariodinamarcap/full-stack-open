@@ -79,6 +79,22 @@ describe('Blog app', () => {
 
                 await expect(page.getByText('blog para likear mario')).not.toBeVisible()
             })
+
+            test('only the creator sees the remove button', async ({ page, request }) => {
+                await request.post('http://localhost:3004/api/users', {
+                    data: { username: 'otro', name: 'Otro Usuario', password: 'otra123' }
+                })
+
+                await page.getByRole('button', { name: 'logout' }).click()
+
+                await page.getByLabel('username').fill('otro')
+                await page.getByLabel('password').fill('otra123')
+                await page.getByRole('button', { name: 'login' }).click()
+                await expect(page.getByText('Otro Usuario logged in')).toBeVisible()
+
+                await page.getByRole('button', { name: 'view' }).click()
+                await expect(page.getByRole('button', { name: 'remove' })).not.toBeVisible()
+            })
         })
     })
 
