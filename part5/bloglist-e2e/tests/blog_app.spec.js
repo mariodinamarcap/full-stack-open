@@ -1,7 +1,15 @@
 const { test, expect, beforeEach, describe } = require('@playwright/test')
 
 describe('Blog app', () => {
-    beforeEach(async ({ page }) => {
+    beforeEach(async ({ page, request }) => {
+        await request.post('http://localhost:3004/api/testing/reset')
+        await request.post('http://localhost:3004/api/users', {
+            data: {
+                username: 'mariachi',
+                name: 'mario',
+                password: 'abc123',
+            }
+        })
         await page.goto('http://localhost:5173')
     })
 
@@ -11,4 +19,22 @@ describe('Blog app', () => {
         await expect(page.getByText('password')).toBeVisible()
         await expect(page.getByText('login')).toBeVisible()
     })
+
+    describe('Login', () => {
+        test('succeeds with correct credentials', async ({ page }) => {
+            await page.getByLabel('username').fill('mariachi')
+            await page.getByLabel('password').fill('abc123')
+            await page.getByRole('button', { name: 'login' }).click()
+            await expect(page.getByText('mario logged in')).toBeVisible()
+        })
+
+        test('fails with wrong credentials', async ({ page }) => {
+            await page.getByLabel('username').fill('mariachi')
+            await page.getByLabel('password').fill('xyz321')
+            await page.getByRole("button", { name: "login" }).click()
+            await expect(page.getByText('invalido')).toBeVisible()
+        })
+    })
+
 })
+
