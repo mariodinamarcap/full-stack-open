@@ -261,6 +261,45 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
   - `espia.mock.calls` es su libreta; `toHaveLength(2)` cuenta las llamadas.
   - `espia.mock.calls[0][0]` es el primer dato de la primera llamada.
 
+### Teoría: 5d, tests end-to-end con Playwright
+- **Los 3 tipos de test:**
+
+  | Tipo | Prueba | 🚗 |
+  |---|---|---|
+  | Backend (parte 4) | La API sola | El motor |
+  | Componentes (5c) | Un componente solo | El tablero |
+  | End-to-end (5d) | Toda la app junta, como una persona | La prueba de manejo |
+
+- **Playwright** es un robot que maneja un navegador **de verdad**, con el frontend, el backend y la base prendidos.
+- **La preparación:**
+  - Un proyecto **aparte** para el robot (`bloglist-e2e`), con `npm test` y `npm run test:report`.
+  - El backend en **modo test** (`npm run start:test`): usa la base de test y tiene la ruta `POST /api/testing/reset`, que vacía la base.
+  - La ruta de reset se conecta **solo** si `NODE_ENV` es `test`; si existiera en la app real, cualquiera podría borrar todo.
+  - Los tests corren **de a uno** (`workers: 1`), porque comparten la misma base.
+  - Si el backend arrancó sin internet, queda sin base: hay que reiniciarlo.
+- **`page` y `request`:**
+  - `page` es la pestaña: hace lo que haría una persona en la pantalla.
+  - `request` habla **directo** con el backend, para **preparar** (vaciar la base, crear usuarios o blogs).
+- **Buscar en la pantalla:**
+  - `getByText('texto')` busca por lo que dice (alcanza con que lo contenga).
+  - `getByRole('button', { name: 'login' })` busca por tipo de elemento y su nombre.
+  - `getByLabel('username')` busca un campo por su `<label>`. El `<label>` también ayuda en la app real: el clic en la palabra lleva al campo, y sirve a los lectores de pantalla.
+  - `page.locator('.blog')` busca por clase; `.nth(0)` elige el primero.
+- **Actuar:** `page.goto(url)`, `.fill('texto')`, `.click()` y `page.reload()`.
+- **Comprobar:**
+  - `await expect(...).toBeVisible()` (se ve) y `.not.toBeVisible()` (no se ve).
+  - `toContainText('...')` (contiene ese texto).
+  - `toBeVisible` revisa que **se vea**, no solo que exista.
+- **`await` en todo:** en un navegador real las cosas tardan; Playwright espera unos segundos antes de dar algo por fallado. `.waitFor()` solo espera, sin comprobar.
+- **Los `beforeEach` se suman, de afuera hacia adentro**, como muñecas rusas: `Blog app` (vaciar, crear usuario, abrir la app) → `When logged in` (login) → `and a blog exists` (crear un blog).
+- **Un `describe` dentro de otro** comparte el `beforeEach` de afuera; si queda afuera, sus tests empiezan sin nada.
+- **Ventanitas del navegador:** `page.on('dialog', dialog => dialog.accept())` va **antes** del clic; si no, Playwright las cancela solo.
+- **Login por el backend:** `request.post('/api/login')`, `const { token } = await respuesta.json()` y después `headers: { Authorization: \`Bearer ${token}\` }`.
+- **Preparar por el camino rápido, comprobar como una persona.**
+- **Un buen test busca algo que solo es verdad si la cosa funcionó:** `'likes 1'` y no `'likes'`; apretar view antes de revisar que no hay remove; crear los blogs desordenados.
+- **El robot se fija hasta en el mínimo detalle:** busca exactamente lo que dice la pantalla, sin adivinar ni traducir.
+- **Los tests end-to-end encuentran bugs reales:** el POST del backend no hacía populate, y el botón remove no aparecía hasta recargar.
+
 ### Práctica
 - **bloglist-frontend:**
   - 5.1: login.
@@ -277,6 +316,14 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
   - 5.12: ESLint en el frontend.
   - 5.13 a 5.15: tests de `Blog` (qué se ve, al apretar view y el like con un espía).
   - 5.16: test de `BlogForm` (escribir en los campos y revisar los datos).
+- **bloglist-e2e (Playwright):**
+  - 5.17: se ve el formulario de login.
+  - 5.18: el login correcto entra y el malo muestra el error.
+  - 5.19: un usuario logueado crea un blog.
+  - 5.20: dar like a un blog.
+  - 5.21: el dueño borra su blog (y el arreglo del populate en el POST del backend).
+  - 5.22: solo el dueño ve el botón remove.
+  - 5.23: los blogs aparecen ordenados por likes.
 
 ---
 
@@ -286,6 +333,7 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 - **Terminal:** `cd`, `cd ..`, `pwd` y `Ctrl + C` para apagar un servidor.
 - **npm:** `npm install`, `npm run dev`, `npm test`, `npm test -- archivo` y `npm run lint -- --fix`. Cada comando se corre en la carpeta del proyecto que tiene su `package.json`.
 - **REST Client (`.rest`):** probar la API a mano.
+- **Para los tests end-to-end, 3 terminales:** el backend con `npm run start:test`, el frontend con `npm run dev` y el robot con `npm test`.
 - **Consola del navegador** y pestaña Network: ver errores y pedidos.
 
 ## Lo que me tiene que quedar sí o sí
