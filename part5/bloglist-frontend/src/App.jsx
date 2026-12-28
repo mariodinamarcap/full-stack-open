@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import Blog from './components/Blog'
+import BlogView from './components/BlogView'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Notificacion from './components/Notification'
@@ -97,7 +97,9 @@ const App = () => {
             {[...blogs]
               .sort((a, b) => b.likes - a.likes)
               .map(blog =>
-                <Blog key={blog.id} blog={blog} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
+                <div key={blog.id} className="blog">
+                  <Link to={`/blogs/${blog.id}`}>{blog.title} {blog.author}</Link>
+                </div>
               )}
           </div>
         } />
@@ -129,6 +131,10 @@ const App = () => {
               <button type="submit">login</button>
             </form>
           </div>
+        } />
+
+        <Route path="/blogs/:id" element={
+          <BlogView blogs={blogs} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
         } />
       </Routes>
     </div>
