@@ -183,7 +183,7 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 
 ---
 
-## Parte 5: el frontend de la app de blogs (en curso)
+## Parte 5: el frontend de la app de blogs
 
 ### Teoría: 5a, login en el frontend
 - **Frontend y backend son 2 programas** que corren al mismo tiempo, en 2 terminales:
@@ -300,6 +300,23 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
 - **El robot se fija hasta en el mínimo detalle:** busca exactamente lo que dice la pantalla, sin adivinar ni traducir.
 - **Los tests end-to-end encuentran bugs reales:** el POST del backend no hacía populate, y el botón remove no aparecía hasta recargar.
 
+### Teoría: 5e, React Router y estilos
+- **React Router, el centro comercial:** una sola app con varias "tiendas" (páginas), sin recargar el navegador.
+  - `BrowserRouter` envuelve la app en `main.jsx` (el edificio).
+  - `Routes` y `Route path="/..." element={...}` dicen qué se ve en cada dirección (el directorio de tiendas).
+  - `Link to="/..."` es el letrero que lleva a otra página, sin recargar.
+  - La barra de navegación va **fuera** de `Routes`, para que se vea en todas las páginas.
+- **`useNavigate`, el guardia que te acompaña:** `const navigate = useNavigate()` y `navigate('/')` cambian de página desde el código (después del login, logout, crear o borrar).
+- **Ruta con parámetro:** `path="/blogs/:id"`. El `:id` es un hueco que se llena con la dirección.
+  - `useParams().id` lo lee (como `request.params.id` en el backend).
+  - Con `find` busco el blog, y `if (!blog) return null` mientras todavía no llega.
+- **Los hooks de React empiezan con `use`:** `useState` recuerda, `useNavigate` mueve y `useParams` lee la dirección.
+- **Tests con rutas:** un componente que usa `useParams` necesita un router. En el test se usa `MemoryRouter` con `initialEntries={['/blogs/123']}` (una dirección de mentira).
+- **styled-components:** `const Boton = styled.button\`...\`` crea un componente que ya trae su CSS.
+  - Se usan igual que una etiqueta: `<Boton>like</Boton>`.
+  - Las props con `$` (`$peligro`, `$tipo`) solo sirven para el estilo y no llegan al HTML.
+  - Los estilos viven juntos en `components/estilos.js`.
+
 ### Práctica
 - **bloglist-frontend:**
   - 5.1: login.
@@ -324,6 +341,13 @@ FRONTEND ──axios──▶ BACKEND ──Mongoose──▶ MONGODB
   - 5.21: el dueño borra su blog (y el arreglo del populate en el POST del backend).
   - 5.22: solo el dueño ve el botón remove.
   - 5.23: los blogs aparecen ordenados por likes.
+- **React Router y estilos (5e):**
+  - 5.24: rutas `/` y `/login`, con barra de navegación; después del login y logout vuelve a `/`.
+  - 5.25: página de cada blog en `/blogs/:id` (`BlogView`); solo los logueados dan like.
+  - 5.26: página `/create` para crear blogs; crear y borrar vuelven a `/`.
+  - 5.27: tests de `BlogView` con `MemoryRouter` (sin login, no dueño y dueño).
+  - 5.28: los e2e rehechos para las rutas nuevas.
+  - 5.29 a 5.31: estilos con styled-components (formularios, barra, notificación y página del blog).
 
 ---
 

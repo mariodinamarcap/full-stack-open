@@ -258,3 +258,51 @@ Registro de cómo trabajo con IA en Full Stack Open. Cada sesión se agrega al f
 
 ### Pendiente para la próxima sesión
 - Llegué a los 72 ejercicios (mínimo del certificado). Falta entregar la parte 4 en Full Stack Open, o seguir con el 4.12.
+
+---
+
+## Sesión 8 — 14 al 28 de diciembre de 2026: resto de la parte 4 (4.12 a 4.23) y parte 5 completa (5.1 a 5.31)
+
+### Conceptos que aprendí
+- **Validaciones en Mongoose** (`required`, `minlength`, `unique`) y el error `E11000` del usuario repetido, atrapado en el `errorHandler`.
+- **Contraseñas con bcrypt**: se guarda el hash, nunca la contraseña. `passwordHash` no sale en el JSON.
+- **Relaciones entre colecciones**: el blog guarda el `id` de su usuario, y `populate` lo cambia por el objeto completo. Si un dato llega incompleto, se arregla en quien lo manda (el backend).
+- **Token (la pulsera)**: `jwt.sign` lo crea en el login y `jwt.verify` lo revisa. Viaja en `Authorization: Bearer <token>`.
+- **Middleware** `tokenExtractor` y `userExtractor` (el guardia que pone el sticker): sacan el token y el usuario antes de llegar a la ruta.
+- **Solo el dueño borra**: comparar `blog.user.toString()` con `user._id.toString()`.
+- **Frontend con login**: axios con `setToken`, `localStorage` (el casillero), `try/catch` (la red del trapecista) y notificaciones con `setTimeout`.
+- **Componentes**: `props.children`, el `Desplegable`, refs con `useImperativeHandle` (el control remoto), y el estado que vive donde se usa (el mesero y la campanita).
+- **`map` cambia, `filter` saca y `sort` ordena** (sobre una copia `[...blogs]`).
+- **Tests de componentes** con Vitest y Testing Library: `render`, `getByText` / `queryByText`, `userEvent` y la función espía `vi.fn()`.
+- **Tests end-to-end** con Playwright: `page` hace lo que haría una persona y `request` habla directo con el backend para preparar. Los `beforeEach` se suman como muñecas rusas.
+- **React Router**: `BrowserRouter`, `Routes`, `Route`, `Link`, `useNavigate` (ir a otra página desde el código) y `useParams` (leer el `:id` de la dirección). Los hooks de React empiezan con `use`.
+- **styled-components**: componentes que ya traen su CSS, con props `$transitorias` (`$peligro`, `$tipo`).
+
+### Decisiones que tomamos y por qué
+- **Backend en modo test** (`npm run start:test`) con la ruta `/api/testing/reset` montada **solo** si `NODE_ENV` es `test`, para que nadie pueda borrar la base real.
+- **Los e2e en un proyecto aparte** (`part5/bloglist-e2e`) y de a uno (`workers: 1`), porque comparten la base.
+- **Populate en el PUT y en el POST del backend**: lo encontraron los tests (el nombre desaparecía después del like y el botón remove no aparecía después de crear).
+- **Labels en los formularios**: ayudan a los tests (`getByLabel`) y a los lectores de pantalla.
+- **styled-components** en vez de MaterialUI, por ser más liviano.
+- **Desde el 5.17, yo escribo primero los pasos en español** y después el código.
+
+### Cómo usé la IA
+- Me pasó la materia en temas cortos, con analogías, y una mini prueba después de cada ejercicio.
+- **Escritos por mí** (con pistas y correcciones de detalles):
+  - Parte 4: los 2 tests de campos que faltan del 4.12 (el de `title` sin copiar otro) y el `required`; el test del DELETE (4.13); `models/user.js` (4.15, después de ver la versión de la IA); las validaciones del usuario, el `if` del password y los 3 tests de `user_api.test.js` (4.16); los campos `user`/`blogs` de los modelos y `usersIniciales` en el `beforeEach` (4.17); `login.js` reescrito desde cero en el chat (4.18) y el `SECRET`; el caso `JsonWebTokenError` y el `findById` del token (4.19); los pasos 1 a 3 del DELETE del dueño (4.21).
+  - Parte 5: `services/login.js`, los estados y `handleLogin` (5.1); `localStorage` y logout (5.2); `Notification.jsx` y el `try/catch` (5.4); `Desplegable.jsx` y los pasos de refs (5.5); `services` update y la copia `{ ...blog }` del like (5.8); la cadena del `populate` del PUT (5.9, la pegó la IA); el `sort` (5.10, solo); `services` remove y la lógica de `borrarBlog` (5.11); el test del 5.14 casi entero; el espía del 5.15; los e2e 5.17, el login fallido del 5.18, el 5.19 entero y el 5.23 (la IA lo pegó en el archivo); los `<label>` del login y el `className="blog"`; `BrowserRouter` y `useNavigate` (5.24); el inicio de `BlogView.jsx` (5.25).
+- **Escritos por la IA a mi pedido** (pendientes de rehacer yo):
+  - Parte 4: el test del PUT (4.14); el populate del GET de usuarios (4.17, después lo reescribí a mano); `tokenExtractor` (4.20); el `if` del dueño con `toString()` (4.21); los cambios del `userExtractor` (4.22, los apliqué yo corrigiendo 3 errores); casi todos los `.set('Authorization')` y el test 401 sin token (4.23).
+  - Parte 5: el formulario de crear blog (5.3); el mensaje verde (5.4); la versión corregida de `BlogForm.jsx` (5.6, la pegué yo); los detalles de `Blog.jsx` (5.7); el botón remove (5.11); los tests del 5.20, 5.21 y 5.22 (el 5.22 con mis pasos); la barra de navegación y las rutas (5.24); el JSX de `BlogView` (5.25); todo el 5.26.
+  - **Los ejercicios 5.27 al 5.31 los escribió la IA a mi pedido, para completar la parte 5 antes de entregarla, con el compromiso de estudiarlos**: el test de `BlogView` con `MemoryRouter` (5.27), los e2e rehechos con helpers (5.28) y los estilos con styled-components (5.29 a 5.31). Me explicó cada uno.
+- **Configuración** (tomada de la documentación con ayuda de la IA, que me explicó qué hace cada línea): `--test-concurrency=1`, los `.rest` de usuarios y login, preparar `bloglist-frontend`, `index.css`, ESLint, el setup de Vitest, el setup de Playwright y la ruta de reset.
+- Los commits los hice yo. Parte 4 entregada el 21 de diciembre y parte 5 el 28 de diciembre: **115 ejercicios, nota 4**.
+
+### Qué practicar
+- Rehacer sin mirar los ejercicios 5.27 al 5.31 (test con `MemoryRouter`, helpers de Playwright y styled-components).
+- `useParams` y `useNavigate`: cuál lee la dirección y cuál cambia de página.
+- Escribir un test de Playwright desde cero (preparar con `request`, actuar con `page`, comprobar con `expect`).
+- Escribir el test del PUT (4.14) y el `tokenExtractor` (4.20) sin mirar.
+
+### Pendiente para la próxima sesión
+- Terminé el curso base (partes 0 a 5). Elegir si sigo con la parte 6 (otro curso, con créditos aparte) o repaso lo pendiente de rehacer.
