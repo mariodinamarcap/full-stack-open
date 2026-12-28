@@ -1,9 +1,8 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import BlogView from './components/BlogView'
 import blogService from './services/blogs'
 import loginService from './services/login'
 import Notificacion from './components/Notification'
-import Desplegable from './components/Desplegable'
 import BlogForm from './components/BlogForm'
 import { Link, Routes, Route, useNavigate } from 'react-router-dom'
 
@@ -14,8 +13,6 @@ const App = () => {
   const [user, setUser] = useState(null)
   const [notificacion, setNotificacion] = useState(null)
 
-
-  const desplegableRef = useRef()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -55,11 +52,11 @@ const App = () => {
   }
 
   const addBlog = async (nuevoBlog) => {
-    desplegableRef.current.abrirOCerrar()
     const blogCreado = await blogService.create(nuevoBlog)
     setBlogs(blogs.concat(blogCreado))
     setNotificacion({ message: `a new blog ${blogCreado.title} by ${blogCreado.author} added`, type: 'success' })
     setTimeout(() => { setNotificacion(null) }, 5000)
+    navigate('/')
   }
 
   const darLike = async (blog) => {
@@ -72,6 +69,7 @@ const App = () => {
     if (window.confirm(`eliminar blog ${blog.title} by ${blog.author}?`)) {
       await blogService.remove(blog.id)
       setBlogs(blogs.filter(b => b.id !== blog.id))
+      navigate('/')
     }
   }
 
@@ -82,18 +80,15 @@ const App = () => {
         <Link to="/">blogs</Link>
         {user === null
           ? <Link to="/login">login</Link>
-          : <span>{user.name} logged in <button onClick={handleLogout}>logout</button></span>
+          : <span>
+            <Link to="/create">create new</Link> {user.name} logged in <button onClick={handleLogout}>logout</button>
+          </span>
         }
       </div>
       <Routes>
         <Route path="/" element={
           <div>
             <h2>blogs</h2>
-            {user && (
-              <Desplegable textoBoton="crea tu blog" ref={desplegableRef}>
-                <BlogForm crearBlog={addBlog} />
-              </Desplegable>
-            )}
             {[...blogs]
               .sort((a, b) => b.likes - a.likes)
               .map(blog =>
@@ -132,6 +127,8 @@ const App = () => {
             </form>
           </div>
         } />
+
+        <Route path="/create" element={<BlogForm crearBlog={addBlog} />} />
 
         <Route path="/blogs/:id" element={
           <BlogView blogs={blogs} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
