@@ -5,6 +5,7 @@ import loginService from './services/login'
 import Notificacion from './components/Notification'
 import Desplegable from './components/Desplegable'
 import BlogForm from './components/BlogForm'
+import { Link, Routes, Route, useNavigate } from 'react-router-dom'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -15,6 +16,7 @@ const App = () => {
 
 
   const desplegableRef = useRef()
+  const navigate = useNavigate()
 
   useEffect(() => {
     blogService.getAll().then(blogs =>
@@ -39,6 +41,7 @@ const App = () => {
       setUser(user)
       setUsername('')
       setPassword('')
+      navigate('/')
     } catch {
       setNotificacion({ message: 'error usuario o contraseña invalido', type: 'error' })
       setTimeout(() => { setNotificacion(null) }, 5000)
@@ -48,6 +51,7 @@ const App = () => {
   const handleLogout = () => {
     window.localStorage.removeItem('loggedBlogappUser')
     setUser(null)
+    navigate('/')
   }
 
   const addBlog = async (nuevoBlog) => {
@@ -74,47 +78,59 @@ const App = () => {
   return (
     <div>
       <Notificacion notificacion={notificacion} />
-      {user === null
-        ? <div>
-          <h2>Log in to application</h2>
-          <form onSubmit={handleLogin}>
-            <div>
-              <label>
-                username
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                />
-              </label>
-            </div>
-            <div>
-              <label>
-                password
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-              </label>
-            </div>
-            <button type="submit">login</button>
-          </form>
-        </div>
-        : <div>
-          <h2>blogs</h2>
-          <p>{user.name} logged in</p>
-          <button onClick={() => handleLogout()}>logout</button>
-          <Desplegable textoBoton="crea tu blog" ref={desplegableRef}>
-            <BlogForm crearBlog={addBlog} />
-          </Desplegable>
-          {[...blogs]
-            .sort((a, b) => b.likes - a.likes)
-            .map(blog =>
-              <Blog key={blog.id} blog={blog} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
+      <div>
+        <Link to="/">blogs</Link>
+        {user === null
+          ? <Link to="/login">login</Link>
+          : <span>{user.name} logged in <button onClick={handleLogout}>logout</button></span>
+        }
+      </div>
+      <Routes>
+        <Route path="/" element={
+          <div>
+            <h2>blogs</h2>
+            {user && (
+              <Desplegable textoBoton="crea tu blog" ref={desplegableRef}>
+                <BlogForm crearBlog={addBlog} />
+              </Desplegable>
             )}
-        </div>
-      }
+            {[...blogs]
+              .sort((a, b) => b.likes - a.likes)
+              .map(blog =>
+                <Blog key={blog.id} blog={blog} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
+              )}
+          </div>
+        } />
+
+        <Route path="/login" element={
+          <div>
+            <h2>Log in to application</h2>
+            <form onSubmit={handleLogin}>
+              <div>
+                <label>
+                  username
+                  <input
+                    type="text"
+                    value={username}
+                    onChange={(event) => setUsername(event.target.value)}
+                  />
+                </label>
+              </div>
+              <div>
+                <label>
+                  password
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                </label>
+              </div>
+              <button type="submit">login</button>
+            </form>
+          </div>
+        } />
+      </Routes>
     </div>
   )
 

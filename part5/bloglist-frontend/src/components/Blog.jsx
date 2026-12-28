@@ -17,7 +17,7 @@ const Blog = ({ blog, darLike, borrarBlog, usuario }) => {
             likes {blog.likes} <button onClick={() => darLike(blog)}>like</button>
           </div>
           <div>{blog.user?.name}</div>
-          {blog.user?.username === usuario.username && (
+          {blog.user?.username === usuario?.username && (
             <button onClick={() => borrarBlog(blog)}>remove</button>
           )}
         </div>
