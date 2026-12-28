@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Formulario, Etiqueta, Campo, Boton } from './estilos'
 
 const BlogForm = ({ crearBlog }) => {
 
@@ -17,39 +18,33 @@ const BlogForm = ({ crearBlog }) => {
   return (
     <div>
       <h2>create new</h2>
-      <form onSubmit={enviar}>
-        <div>
-          <label>
-            title:
-            <input
-              type="text"
-              value={title}
-              onChange={(event) => setTitle(event.target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            author:
-            <input
-              type="text"
-              value={author}
-              onChange={(event) => setAuthor(event.target.value)}
-            />
-          </label>
-        </div>
-        <div>
-          <label>
-            url:
-            <input
-              type="text"
-              value={url}
-              onChange={(event) => setUrl(event.target.value)}
-            />
-          </label>
-        </div>
-        <button type="submit">create</button>
-      </form>
+      <Formulario onSubmit={enviar}>
+        <Etiqueta>
+          title:
+          <Campo
+            type="text"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+          />
+        </Etiqueta>
+        <Etiqueta>
+          author:
+          <Campo
+            type="text"
+            value={author}
+            onChange={(event) => setAuthor(event.target.value)}
+          />
+        </Etiqueta>
+        <Etiqueta>
+          url:
+          <Campo
+            type="text"
+            value={url}
+            onChange={(event) => setUrl(event.target.value)}
+          />
+        </Etiqueta>
+        <Boton type="submit">create</Boton>
+      </Formulario>
     </div>
   )
 }

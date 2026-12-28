@@ -5,6 +5,7 @@ import loginService from './services/login'
 import Notificacion from './components/Notification'
 import BlogForm from './components/BlogForm'
 import { Link, Routes, Route, useNavigate } from 'react-router-dom'
+import { Pagina, Navegacion, Formulario, Etiqueta, Campo, Boton, FilaBlog } from './components/estilos'
 
 const App = () => {
   const [blogs, setBlogs] = useState([])
@@ -74,17 +75,19 @@ const App = () => {
   }
 
   return (
-    <div>
-      <Notificacion notificacion={notificacion} />
-      <div>
+    <Pagina>
+      <Navegacion>
         <Link to="/">blogs</Link>
         {user === null
           ? <Link to="/login">login</Link>
-          : <span>
-            <Link to="/create">create new</Link> {user.name} logged in <button onClick={handleLogout}>logout</button>
-          </span>
+          : <>
+            <Link to="/create">create new</Link>
+            <span>{user.name} logged in</span>
+            <Boton onClick={handleLogout}>logout</Boton>
+          </>
         }
-      </div>
+      </Navegacion>
+      <Notificacion notificacion={notificacion} />
       <Routes>
         <Route path="/" element={
           <div>
@@ -92,9 +95,9 @@ const App = () => {
             {[...blogs]
               .sort((a, b) => b.likes - a.likes)
               .map(blog =>
-                <div key={blog.id} className="blog">
+                <FilaBlog key={blog.id} className="blog">
                   <Link to={`/blogs/${blog.id}`}>{blog.title} {blog.author}</Link>
-                </div>
+                </FilaBlog>
               )}
           </div>
         } />
@@ -102,29 +105,25 @@ const App = () => {
         <Route path="/login" element={
           <div>
             <h2>Log in to application</h2>
-            <form onSubmit={handleLogin}>
-              <div>
-                <label>
-                  username
-                  <input
-                    type="text"
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                  />
-                </label>
-              </div>
-              <div>
-                <label>
-                  password
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                  />
-                </label>
-              </div>
-              <button type="submit">login</button>
-            </form>
+            <Formulario onSubmit={handleLogin}>
+              <Etiqueta>
+                username
+                <Campo
+                  type="text"
+                  value={username}
+                  onChange={(event) => setUsername(event.target.value)}
+                />
+              </Etiqueta>
+              <Etiqueta>
+                password
+                <Campo
+                  type="password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </Etiqueta>
+              <Boton type="submit">login</Boton>
+            </Formulario>
           </div>
         } />
 
@@ -134,7 +133,7 @@ const App = () => {
           <BlogView blogs={blogs} darLike={darLike} borrarBlog={borrarBlog} usuario={user} />
         } />
       </Routes>
-    </div>
+    </Pagina>
   )
 
 }

@@ -1,9 +1,11 @@
+import { Aviso } from './estilos'
+
 const Notificacion = ({ notificacion }) => {
   if (notificacion === null)
     return null
-  return <div className={notificacion.type}>
+  return <Aviso $tipo={notificacion.type}>
     {notificacion.message}
-  </div>
+  </Aviso>
 }
 
 export default Notificacion

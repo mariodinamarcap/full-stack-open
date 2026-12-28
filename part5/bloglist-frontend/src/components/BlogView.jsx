@@ -1,4 +1,5 @@
 import { useParams } from 'react-router-dom'
+import { Tarjeta, Boton } from './estilos'
 
 const BlogView = ({ blogs, darLike, borrarBlog, usuario }) => {
   const id = useParams().id
@@ -9,18 +10,18 @@ const BlogView = ({ blogs, darLike, borrarBlog, usuario }) => {
   }
 
   return (
-    <div>
+    <Tarjeta>
       <h2>{blog.title} {blog.author}</h2>
-      <div>{blog.url}</div>
-      <div>
-                likes {blog.likes}
-        {usuario && <button onClick={() => darLike(blog)}>like</button>}
-      </div>
-      <div>added by {blog.user?.name}</div>
+      <div><a href={blog.url}>{blog.url}</a></div>
+      <p>
+        likes {blog.likes}{' '}
+        {usuario && <Boton onClick={() => darLike(blog)}>like</Boton>}
+      </p>
+      <p>added by {blog.user?.name}</p>
       {blog.user?.username === usuario?.username && (
-        <button onClick={() => borrarBlog(blog)}>remove</button>
+        <Boton $peligro onClick={() => borrarBlog(blog)}>remove</Boton>
       )}
-    </div>
+    </Tarjeta>
   )
 }
 
